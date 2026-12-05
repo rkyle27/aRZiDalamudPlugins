@@ -140,7 +140,7 @@ public sealed unsafe class FontMods : IDisposable
                 this.config.FontSelections[g.Name] = new List<string>(g.Defaults);
             this.config.Save();
 
-            this.Status = this.Groups.Count == 0 && this.Defaults().Count == 0
+            this.Status = this.Groups.Count == 0 && this.Defaults().Files.Count == 0 && this.Defaults().Swaps.Count == 0
                 ? "Imported, but this mod has no files Penumbra could use."
                 : $"Imported \"{this.ModName}\".";
 
