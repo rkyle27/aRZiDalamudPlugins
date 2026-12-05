@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project Sdk="Dalamud.NET.Sdk/15.0.0">
+  <!-- (12/06) owner: new plugin = DamageInfo-style flytext + damage fonts + crit / direct hit labels.
+       The only package is Dalamud.NET.Sdk 15.0.0 (nuget.org, by goatcorp), the same one Pingway Boards uses.
+       It brings DalamudPackager and DotNet.ReproducibleBuilds itself (see packages.lock.json). No other NuGet packages:
+       Penumbra is reached through Dalamud's own IPC, .pmp files are read with .NET's built-in zip support. -->
+  <PropertyGroup>
+    <Version>0.1.0.0</Version>
+    <AssemblyName>DamageStyle</AssemblyName>
+    <RootNamespace>DamageStyle</RootNamespace>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- The plugin manifest is DamageStyle.json next to this file (DalamudPackager reads <AssemblyName>.json first) -->
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Plugin installer icon: DalamudPackager puts images\icon.png next to latest.zip -->
+    <Content Include="images\icon.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+</Project>

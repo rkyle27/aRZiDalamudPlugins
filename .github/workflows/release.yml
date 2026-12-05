@@ -1,0 +1,51 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Version tag to create, e.g. v0.1.0'
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Install .NET 10 (needed by Dalamud.NET.Sdk 15)
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Download the Dalamud dev files (goatcorp's official distribution)
+        shell: pwsh
+        run: |
+          Invoke-WebRequest -Uri https://goatcorp.github.io/dalamud-distrib/latest.zip -OutFile "$env:RUNNER_TEMP\dalamud.zip"
+          Expand-Archive -Force "$env:RUNNER_TEMP\dalamud.zip" "$env:RUNNER_TEMP\dalamud"
+          "DALAMUD_HOME=$env:RUNNER_TEMP\dalamud" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+
+      - name: Restore (locked to packages.lock.json)
+        run: dotnet restore DamageStyle/DamageStyle.csproj --locked-mode
+
+      - name: Build
+        run: dotnet build DamageStyle/DamageStyle.csproj --configuration Release --no-restore
+
+      - name: Create the GitHub Release with latest.zip
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.inputs.tag || github.ref_name }}
+        run: |
+          gh release create "$env:TAG" "DamageStyle/bin/Release/DamageStyle/latest.zip" `
+            --target "$env:GITHUB_SHA" `
+            --repo "$env:GITHUB_REPOSITORY" `
+            --title "Damage Style $env:TAG" `
+            --notes "Damage Style $env:TAG. Install through the custom plugin repository: https://raw.githubusercontent.com/rkyle27/damage-style-plugin/main/repo.json"
