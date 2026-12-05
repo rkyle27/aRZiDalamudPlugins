@@ -14,4 +14,4 @@ Please include what you found, where (file / setting), and how to reproduce it.
 - No spamming or social engineering.
 
 ## What this repository does not contain
-No keys, tokens, passwords or user data. The plugin has no network code and no server. It also contains no font files: fonts come only from the mod file each user imports.
+No keys, tokens, passwords or user data. The plugin has no network code and no server.

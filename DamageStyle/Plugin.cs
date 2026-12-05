@@ -9,6 +9,7 @@ namespace DamageStyle;
 /// (12/06) owner: "I want another plugin but on another repo, its combination of damageinfo and damage fonts.
 /// But i want additional feature that when damage or heal or whatever is critical hit, direct hit or both
 /// (critical direct hit) it will say so like on photos."
+/// (12/06, 02:50) owner: "remove damage font then. I dont need it. Just damage info with additional texts."
 /// Damage Style changes the game's own fly text; it never sends anything anywhere (no network calls).
 /// </summary>
 public sealed class Plugin : IDalamudPlugin
@@ -19,7 +20,6 @@ public sealed class Plugin : IDalamudPlugin
     public HitLog HitLog { get; }
     public FlyTextStyler Styler { get; }
     public CastBars CastBars { get; }
-    public FontMods FontMods { get; }
 
     private readonly WindowSystem windowSystem = new("DamageStyle");
     private readonly ConfigWindow configWindow;
@@ -32,7 +32,6 @@ public sealed class Plugin : IDalamudPlugin
         this.HitLog = new HitLog();
         this.Styler = new FlyTextStyler(this.Configuration, this.HitLog);
         this.CastBars = new CastBars(this.Configuration);
-        this.FontMods = new FontMods(this.Configuration);
 
         this.configWindow = new ConfigWindow(this);
         this.windowSystem.AddWindow(this.configWindow);
@@ -55,7 +54,6 @@ public sealed class Plugin : IDalamudPlugin
         Services.CommandManager.RemoveHandler(CommandName);
         this.windowSystem.RemoveAllWindows();
 
-        this.FontMods.Dispose();
         this.CastBars.Dispose();
         this.Styler.Dispose();
         this.HitLog.Dispose();

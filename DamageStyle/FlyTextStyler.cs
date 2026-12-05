@@ -139,7 +139,7 @@ public sealed class FlyTextStyler : IDisposable
             var parts = new List<Payload>();
 
             var level = HitLevel(kind);
-            if (level > 0 && this.config.LabelsEnabled && this.LabelGroupOn(group) && this.LabelWhoOn(known, outgoing, incoming, fromPet, isHeal, fromMe, toMe))
+            if (level > 0 && this.config.LabelsEnabled && this.LabelGroupOn(group) && this.LabelWhoOn(group, known, outgoing, incoming, fromPet, isHeal, fromMe, toMe))
             {
                 var label = level switch
                 {
@@ -197,11 +197,15 @@ public sealed class FlyTextStyler : IDisposable
         _ => false,
     };
 
-    // If we don't know who dealt the number (crafting, gathering, or the hook is off), the label is shown.
-    private bool LabelWhoOn(bool known, bool outgoing, bool incoming, bool fromPet, bool isHeal, bool fromMe, bool toMe)
+    // Crafting / gathering numbers have no "who": always labeled. For other numbers where we can't tell who
+    // dealt them (e.g. the hook is off), the label shows only if all three "For numbers from" boxes are ticked,
+    // so an unticked box is never ignored. (12/06, review fix)
+    private bool LabelWhoOn(Group group, bool known, bool outgoing, bool incoming, bool fromPet, bool isHeal, bool fromMe, bool toMe)
     {
-        if (!known)
+        if (group == Group.CraftingGathering)
             return true;
+        if (!known)
+            return this.config.LabelOutgoing && this.config.LabelIncoming && this.config.LabelPet;
         if (fromPet)
             return this.config.LabelPet;
         if (isHeal)

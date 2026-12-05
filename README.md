@@ -6,7 +6,6 @@ A Dalamud plugin for FINAL FANTASY XIV that changes the game's own flying damage
 - **Damage type colors:** numbers colored by **physical**, **magic** or **darkness** damage, separately for damage you deal, damage you take and your pet's damage. The damage type icon can be hidden.
 - **Who and what:** show who hit you ("from Ifrit"), and hide action names on numbers you don't need them on.
 - **Cast bars:** the target and focus target cast bars colored by the damage type of the action being cast.
-- **Damage fonts:** import a Penumbra font mod (`.pmp`), for example **"Damage Fonts" by NatNat** on XIV Mod Archive, pick one of its fonts, and Damage Style applies it through Penumbra and reloads the game's fonts for you.
 
 ![Labels under the numbers (illustration)](docs/labels-example.png)
 
@@ -22,8 +21,6 @@ Damage Style only changes what **you** see on your own screen. It has no network
    ```
 
 3. Open `/xlplugins`, search for **Damage Style** and install it.
-
-For damage fonts you also need **Penumbra**.
 
 ## How to use in game
 
@@ -67,29 +64,15 @@ Open the settings with **`/dmgstyle`** (or the cog next to Damage Style in `/xlp
 - Tick **Target cast bar** and/or **Focus target cast bar** to color them by the damage type of the action being cast.
 - **Bar** is the cast bar color, **Background** the color behind it. White means the game's normal color.
 
-### 5. Damage font
-
-![Damage font tab](docs/settings-font.png)
-
-1. Download a Penumbra font mod (a `.pmp` file), for example **"Damage Fonts" by NatNat** on XIV Mod Archive. You do **not** need to install it in Penumbra.
-2. Press **Import font mod (.pmp)...** and pick the file.
-3. Tick **Use the damage font** and pick a font in the list.
-
-Damage Style gives the font to Penumbra as a temporary mod and reloads the game's fonts, so the new font shows right away. If it doesn't, press **Reload fonts** (or Penumbra > Settings > Advanced > **Reload Fonts**).
-Untick **Use the damage font**, or disable the plugin, to go back to the game's normal font. Importing another mod replaces the previous one.
-
-The font mod's own notes still apply: the font replaces the game's "Jupiter" number font everywhere it is used, not only on damage numbers.
-
 ## Good to know
 
-- After a game patch, the hit labels keep working. If the game changed a lot, the options that need to know who hit whom (damage type colors, "from <name>", action names, and the "For numbers from" label choices) may stop until the plugin is updated; the settings window then shows a note.
+- After a game patch, the hit labels keep working. If the game changed a lot, the options that need to know who hit whom (damage type colors, "from <name>", action names) may stop until the plugin is updated, and labels then only show when all three "For numbers from" boxes are ticked. If the plugin notices this, the settings window shows a note.
 - Damage Style is not affiliated with or endorsed by Square Enix. FINAL FANTASY XIV is a registered trademark of Square Enix.
 - Third-party tools, including Dalamud plugins, are against the FINAL FANTASY XIV terms of service. Damage Style only changes what you see, which keeps the risk low, but it is never zero. Use it at your own risk.
-- Fonts are **not** included. Font mods belong to their own authors.
 
 ## Privacy and terms
 
-- [Privacy Policy](privacy.md): nothing is sent anywhere; your settings and imported font mod stay on your computer.
+- [Privacy Policy](privacy.md): nothing is sent anywhere; your settings stay on your computer.
 - [Terms of Use](terms.md)
 - [Security Policy](SECURITY.md)
 
@@ -100,7 +83,6 @@ The plugin is built by GitHub Actions (`.github/workflows/build.yml`): .NET 10, 
 ## Thanks
 
 - The damage type colors, source text and cast bar ideas come from **DamageInfo** by perchbird; Damage Style's code is written new.
-- Damage fonts work with font mods such as **"Damage Fonts" by NatNat**, made with Soreepeong's **FFXIV-FontChanger**.
 
 ## License
 

@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.Numerics;
 using Dalamud.Configuration;
 
@@ -78,15 +77,6 @@ public sealed class Configuration : IPluginConfiguration
     public Vector4 PhysicalCastBgColor { get; set; } = new(1, 1, 1, 1);
     public Vector4 MagicCastBgColor { get; set; } = new(1, 1, 1, 1);
     public Vector4 DarknessCastBgColor { get; set; } = new(1, 1, 1, 1);
-
-    // ---- Damage fonts (owner: like the "Damage Fonts" Penumbra mod) ----
-    public bool FontsEnabled { get; set; }
-
-    /// <summary>Folder (inside the plugin's config folder) holding the imported font mod.</summary>
-    public string FontModFolder { get; set; } = string.Empty;
-
-    /// <summary>Chosen options per option group of the imported font mod: group name -> option names.</summary>
-    public Dictionary<string, List<string>> FontSelections { get; set; } = new();
 
     public void Save() => Services.PluginInterface.SavePluginConfig(this);
 }

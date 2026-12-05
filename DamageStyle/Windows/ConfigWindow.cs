@@ -5,7 +5,6 @@ using System.Numerics;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Game.Gui.FlyText;
 using Dalamud.Game.Text.SeStringHandling;
-using Dalamud.Interface.ImGuiFileDialog;
 using Dalamud.Interface.Windowing;
 using Lumina.Excel.Sheets;
 
@@ -16,7 +15,6 @@ public sealed class ConfigWindow : Window
 {
     private readonly Plugin plugin;
     private readonly Configuration config;
-    private readonly FileDialogManager fileDialog = new();
     private List<(ushort Row, Vector4 Color)>? uiColors;
 
     public ConfigWindow(Plugin plugin)
@@ -61,16 +59,9 @@ public sealed class ConfigWindow : Window
                 ImGui.EndTabItem();
             }
 
-            if (ImGui.BeginTabItem("Damage font"))
-            {
-                this.DrawFonts();
-                ImGui.EndTabItem();
-            }
-
             ImGui.EndTabBar();
         }
 
-        this.fileDialog.Draw();
     }
 
     // ---------------- Hit labels ----------------
@@ -102,6 +93,12 @@ public sealed class ConfigWindow : Window
 
         ImGui.Separator();
         ImGui.Text("Preview on your character:");
+        if (Services.ObjectTable.LocalPlayer == null)
+        {
+            ImGui.TextDisabled("(log in to a character to use the preview)");
+            return;
+        }
+
         if (ImGui.Button("Critical##pv1"))
             Preview(FlyTextKind.DamageCrit, 3333);
         ImGui.SameLine();
@@ -117,6 +114,8 @@ public sealed class ConfigWindow : Window
 
     private static void Preview(FlyTextKind kind, uint value)
     {
+        if (Services.ObjectTable.LocalPlayer == null)
+            return;
         var heal = kind == FlyTextKind.HealingCrit;
         Services.FlyTextGui.AddFlyText(kind, 1, value, 0, new SeString(), new SeString(), heal ? 0xFF00FF00u : 0xFF00008Au, 0, heal ? 0u : 60011u);
     }
@@ -127,10 +126,9 @@ public sealed class ConfigWindow : Window
         ImGui.SetNextItemWidth(220);
         var text = label.Text;
         if (ImGui.InputText($"##text-{id}", ref text, 60))
-        {
             label.Text = text;
+        if (ImGui.IsItemDeactivatedAfterEdit())
             this.config.Save();
-        }
 
         ImGui.SameLine();
         var own = label.OwnColor;
@@ -270,105 +268,6 @@ public sealed class ConfigWindow : Window
         this.Color("Darkness##cb", c.DarknessCastColor, v => c.DarknessCastColor = v);
         ImGui.SameLine(220);
         this.Color("##dbg", c.DarknessCastBgColor, v => c.DarknessCastBgColor = v);
-    }
-
-    // ---------------- Damage font ----------------
-
-    private void DrawFonts()
-    {
-        var c = this.config;
-        var fonts = this.plugin.FontMods;
-
-        ImGui.TextWrapped("Change the font of the damage numbers with a Penumbra font mod (for example \"Damage Fonts\" by NatNat on XIV Mod Archive). Needs Penumbra.");
-        ImGui.Spacing();
-
-        if (ImGui.Button("Import font mod (.pmp)..."))
-        {
-            this.fileDialog.OpenFileDialog("Pick a Penumbra mod file", "Penumbra mod{.pmp}", (ok, path) =>
-            {
-                if (ok && !string.IsNullOrEmpty(path))
-                    fonts.Import(path);
-            });
-        }
-
-        ImGui.SameLine();
-        ImGui.TextDisabled(string.IsNullOrEmpty(fonts.ModName) ? "nothing imported" : fonts.ModName);
-
-        if (fonts.Groups.Count > 0 || !string.IsNullOrEmpty(fonts.ModName))
-        {
-            ImGui.Separator();
-            var enabled = c.FontsEnabled;
-            if (ImGui.Checkbox("Use the damage font", ref enabled))
-            {
-                c.FontsEnabled = enabled;
-                c.Save();
-                if (enabled)
-                    fonts.Apply();
-                else
-                    fonts.Remove();
-            }
-
-            foreach (var g in fonts.Groups)
-            {
-                if (!c.FontSelections.TryGetValue(g.Name, out var chosen))
-                {
-                    chosen = new List<string>();
-                    c.FontSelections[g.Name] = chosen;
-                }
-
-                if (!g.Multi)
-                {
-                    var preview = chosen.FirstOrDefault() ?? "(none)";
-                    ImGui.SetNextItemWidth(260);
-                    if (ImGui.BeginCombo(g.Name, preview))
-                    {
-                        foreach (var o in g.Options)
-                        {
-                            if (ImGui.Selectable(o.Name, chosen.Contains(o.Name)))
-                            {
-                                chosen.Clear();
-                                chosen.Add(o.Name);
-                                this.FontChanged();
-                            }
-                        }
-
-                        ImGui.EndCombo();
-                    }
-                }
-                else
-                {
-                    ImGui.Text(g.Name);
-                    foreach (var o in g.Options)
-                    {
-                        var on = chosen.Contains(o.Name);
-                        if (ImGui.Checkbox($"{o.Name}##{g.Name}", ref on))
-                        {
-                            if (on)
-                                chosen.Add(o.Name);
-                            else
-                                chosen.Remove(o.Name);
-                            this.FontChanged();
-                        }
-                    }
-                }
-            }
-
-            if (ImGui.Button("Reload fonts"))
-                fonts.ReloadFonts();
-        }
-
-        if (!string.IsNullOrEmpty(fonts.Status))
-        {
-            ImGui.Spacing();
-            ImGui.TextDisabled(fonts.Status);
-        }
-    }
-
-    private void FontChanged()
-    {
-        this.config.Save();
-        if (this.config.FontsEnabled)
-            this.plugin.FontMods.Apply();
     }
 
     // ---------------- helpers ----------------

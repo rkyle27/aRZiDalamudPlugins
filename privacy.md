@@ -11,9 +11,8 @@ Damage Style **sends nothing anywhere**. It has no network code at all: no telem
 | What | Where | Why |
 |---|---|---|
 | Your settings (label texts and colors, damage colors, which options are on) | Dalamud's plugin config file for Damage Style | So your settings are kept between game sessions |
-| A copy of a font mod you import (.pmp) | The plugin's own config folder (`fontmods`) | So the chosen damage font can be applied through Penumbra |
 
-You can delete both at any time: remove the plugin in `/xlplugins`, or delete the Damage Style config folder.
+You can delete it at any time: remove the plugin in `/xlplugins`, or delete the Damage Style config file.
 
 ## 3. What it reads while the game runs
 - **Fly text** (the flying damage and healing numbers) as the game creates it, to add labels and colors.
@@ -23,14 +22,11 @@ You can delete both at any time: remove the plugin in `/xlplugins`, or delete th
 
 All of this is read in your own game client, used for that one number or cast bar, and kept only for a few seconds in memory. It is never saved and never sent anywhere. Damage Style does not read chat, inventories, other players' profiles or anything else.
 
-## 4. Other plugins
-To apply a damage font, Damage Style hands the font files to **Penumbra** on your computer (a temporary mod named "DamageStyle Fonts"). Nothing else is shared with other plugins.
-
-## 5. Children
+## 4. Children
 Damage Style collects no personal data from anyone, including children.
 
-## 6. Changes
+## 5. Changes
 If this policy changes, the new version is published in this repository with a new effective date.
 
-## 7. Contact
+## 6. Contact
 aRZi, through this repository on GitHub: https://github.com/rkyle27/damage-style-plugin

@@ -20,9 +20,9 @@ public readonly record struct HitInfo(FlyTextKind Kind, int Value, uint SourceId
 public sealed unsafe class HitLog : IDisposable
 {
     // Entries that never got a fly text (e.g. fly text turned off in the game's settings) are dropped
-    // after this long, so a later number can't be paired with an old entry. (12/06, my choice: a fly text
-    // is made within the same moment as its screen log entry, so 3 seconds is far more than needed.)
-    private static readonly long StaleAfterTicks = TimeSpan.FromSeconds(3).Ticks;
+    // after this long, so a later number can't be paired with an old entry. (12/06, my choice; 10 s so busy
+    // pulls where the game shows fly text late still pair, the same window DamageInfo uses.)
+    private static readonly long StaleAfterTicks = TimeSpan.FromSeconds(10).Ticks;
 
     private readonly Hook<BattleLog.Delegates.AddToScreenLogWithScreenLogKind>? hook;
     private readonly List<HitInfo> pending = new();
@@ -34,6 +34,8 @@ public sealed unsafe class HitLog : IDisposable
     {
         try
         {
+            if (BattleLog.MemberFunctionPointers.AddToScreenLogWithScreenLogKind == null)
+                throw new InvalidOperationException("screen log function not found (game patch?)");
             this.hook = Services.Hooks.HookFromAddress<BattleLog.Delegates.AddToScreenLogWithScreenLogKind>(
                 (nint)BattleLog.MemberFunctionPointers.AddToScreenLogWithScreenLogKind, this.Detour);
             this.hook.Enable();
