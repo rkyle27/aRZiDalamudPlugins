@@ -58,6 +58,7 @@ public sealed class SkillList
     public static readonly string[] Categories = { "tank", "party", "heal", "buff", "shield", "utility" };
 
     private const string ResourceName = "PartyCooldowns.PartyCooldowns_Skills.txt";
+    private const string VersionFileName = "PartyCooldowns_Skills.version";
 
     private DateTime stamp = DateTime.MinValue;
     private DateTime lastCheck = DateTime.MinValue;
@@ -69,8 +70,19 @@ public sealed class SkillList
         try
         {
             Directory.CreateDirectory(folder);
-            if (!File.Exists(this.FilePath))
+
+            // (12/06) owner: "Make it so when i update it on dalamud plugin updater it updates itself, always"
+            // -> the first load of every new plugin version replaces the copy in the config folder with the
+            //    built-in list (edits made to the copy last until the next plugin update).
+            var version = typeof(SkillList).Assembly.GetName().Version?.ToString() ?? "?";
+            var marker = Path.Combine(folder, VersionFileName);
+            var copiedFor = File.Exists(marker) ? File.ReadAllText(marker).Trim() : string.Empty;
+            if (!File.Exists(this.FilePath) || copiedFor != version)
+            {
                 this.CopyDefault();
+                File.WriteAllText(marker, version);
+                Services.Log.Info($"Party Cooldowns: skill list updated to the one built into v{version}.");
+            }
         }
         catch (Exception ex)
         {

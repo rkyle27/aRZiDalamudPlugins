@@ -58,7 +58,7 @@ Each member's level comes from the game. In duties this is the synced level, so 
 
 The skills are in `PartyCooldowns_Skills.txt`, one skill per line. The top of the file explains every column. Put `#` at the start of a line to hide that skill.
 
-- The file is in the plugin's config folder (the settings window shows the full path). The first time the plugin starts, it puts the default list there.
+- The file is in the plugin's config folder (the settings window shows the full path). The plugin puts its built-in list there the first time it starts, and **every plugin update replaces it with the new list**, so new skills arrive by themselves. Your own edits last until the next update.
 - Saving the file reloads it by itself. The settings window shows how many skills were loaded, and any line it could not read.
 
 ## Cooldown resets
