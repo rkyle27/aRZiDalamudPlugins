@@ -17,7 +17,7 @@ Dalamud plugins are third-party tools. Square Enix's FINAL FANTASY XIV User Agre
 Do not use Damage Style, or a modified version of it, to break the law, to harass other players, or to harm other people's computers or accounts.
 
 ## 5. Accuracy
-Labels, colors and "from <name>" texts come from the game's own data as it is shown on your screen. After a game patch, some parts may stop working or show the wrong thing until the plugin is updated.
+Labels, colors and "from <name>" texts come from the game's own data as it is shown on your screen. Positional results are worked out from numbers built into the plugin and can be wrong, above all after a patch that changes potencies. After a game patch, some parts may stop working or show the wrong thing until the plugin is updated.
 
 ## 6. Availability and changes
 Updates are not guaranteed. Features may change or be removed at any time.

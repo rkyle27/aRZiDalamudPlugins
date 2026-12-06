@@ -5,6 +5,7 @@ A Dalamud plugin for FINAL FANTASY XIV that changes the game's own flying damage
 - **Hit labels:** a label under every **critical hit**, **direct hit** and **critical direct hit**: on your damage, damage you take, your pet's damage, DoTs and auto-attacks, critical heals, and crafting / gathering. The texts and colors can be changed.
 - **Damage type colors:** numbers colored by **physical**, **magic** or **darkness** damage, separately for damage you deal, damage you take and your pet's damage. The damage type icon can be hidden.
 - **Who and what:** show who hit you ("from Ifrit"), and hide action names on numbers you don't need them on.
+- **Positionals:** see if your MNK, DRG, NIN, SAM, RPR and VPR positionals hit: a color, a text, a sound, and your hit rate in chat after each fight.
 - **Cast bars:** the target and focus target cast bars colored by the damage type of the action being cast.
 
 ![Labels under the numbers (illustration)](docs/labels-example.png)
@@ -57,7 +58,19 @@ Open the settings with **`/dmgstyle`** (or the cog next to Damage Style in `/xlp
 - **Show who it came from** adds "from <name>" under damage you take, your pet's damage, or healing you get from others. If a number also has a hit label, the label comes first.
 - **Show the action name** keeps or hides the action name next to the numbers.
 
-### 4. Cast bars
+### 4. Positionals
+
+![Positionals tab](docs/settings-positionals.png)
+
+- Everything here is **off** until you tick it. It works on your own positional actions at level 100.
+- **Number color:** color the number when the positional hit or missed.
+- **Text under the number:** add your own text on a hit or a miss (with **Own color** like the hit labels). If the number also has a hit label, the positional text comes first.
+- **Sound:** play one of the game's chat sounds (the same as `<se.1>` to `<se.16>`) on a hit or a miss. **Play** lets you hear it.
+- **After each fight** prints your positional hits in chat when combat ends, for example `[Damage Style] Positionals 12 / 14 (85.7%) in 3:41`.
+- Covered at level 100: Demolish, Pouncing Coeurl, Chaotic Spring, Wheeling Thrust, Fang and Claw, Aeolian Edge, Armor Crush, Gekko, Kasha, Gibbet, Gallows, Executioner's Gibbet, Executioner's Gallows, Hunter's Coil and Swiftskin's Coil. **Not yet:** Viper's Flanksting Strike, Flanksbane Fang, Hindsting Strike and Hindsbane Fang (they need an in-game check first).
+- The numbers that tell a hit from a miss are built into the plugin, for the patch shown on the tab. After a patch that changes melee potencies, positionals can be wrong until Damage Style is updated.
+
+### 5. Cast bars
 
 ![Cast bars tab](docs/settings-castbars.png)
 

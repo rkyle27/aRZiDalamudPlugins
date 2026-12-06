@@ -78,5 +78,20 @@ public sealed class Configuration : IPluginConfiguration
     public Vector4 MagicCastBgColor { get; set; } = new(1, 1, 1, 1);
     public Vector4 DarknessCastBgColor { get; set; } = new(1, 1, 1, 1);
 
+    // ---- Positionals (owner chose A, 12/06): all off by default ----
+    public bool PositionalHitColorEnabled { get; set; }
+    public bool PositionalMissColorEnabled { get; set; }
+    public Vector4 PositionalHitColor { get; set; } = new(0.2f, 1f, 0.2f, 1f);
+    public Vector4 PositionalMissColor { get; set; } = new(0.6f, 0.6f, 0.6f, 1f);
+    public bool PositionalHitTextEnabled { get; set; }
+    public bool PositionalMissTextEnabled { get; set; }
+    public HitLabel PositionalHitText { get; set; } = new("Positional!", 0);
+    public HitLabel PositionalMissText { get; set; } = new("Missed positional", 0);
+    public bool PositionalHitSoundEnabled { get; set; }
+    public bool PositionalMissSoundEnabled { get; set; }
+    public int PositionalHitSound { get; set; } = 1;
+    public int PositionalMissSound { get; set; } = 7;
+    public bool PositionalReportEnabled { get; set; }
+
     public void Save() => Services.PluginInterface.SavePluginConfig(this);
 }

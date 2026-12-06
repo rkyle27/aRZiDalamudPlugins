@@ -53,6 +53,12 @@ public sealed class ConfigWindow : Window
                 ImGui.EndTabItem();
             }
 
+            if (ImGui.BeginTabItem("Positionals"))
+            {
+                this.DrawPositionals();
+                ImGui.EndTabItem();
+            }
+
             if (ImGui.BeginTabItem("Cast bars"))
             {
                 this.DrawCastBars();
@@ -235,6 +241,67 @@ public sealed class ConfigWindow : Window
         this.Check("My pet / summon's damage##an", c.ActionNamePet, v => c.ActionNamePet = v);
         this.Check("Healing##an", c.ActionNameHealing, v => c.ActionNameHealing = v);
         this.HookNote();
+    }
+
+    // ---------------- Positionals ----------------
+
+    private void DrawPositionals()
+    {
+        var c = this.config;
+        ImGui.TextWrapped($"Shows whether your positional actions (MNK, DRG, NIN, SAM, RPR, VPR) hit from the right side. Works at level {PositionalTable.Level}, made for patch {PositionalTable.Patch}. Viper's Flanksting / Flanksbane / Hindsting / Hindsbane are not included yet.");
+        ImGui.Separator();
+
+        ImGui.Text("Number color:");
+        this.Check("On a hit##pc", c.PositionalHitColorEnabled, v => c.PositionalHitColorEnabled = v);
+        ImGui.SameLine(220);
+        this.Color("##phc", c.PositionalHitColor, v => c.PositionalHitColor = v);
+        this.Check("On a miss##pc", c.PositionalMissColorEnabled, v => c.PositionalMissColorEnabled = v);
+        ImGui.SameLine(220);
+        this.Color("##pmc", c.PositionalMissColor, v => c.PositionalMissColor = v);
+        ImGui.Separator();
+
+        ImGui.Text("Text under the number:");
+        this.Check("On a hit##pt", c.PositionalHitTextEnabled, v => c.PositionalHitTextEnabled = v);
+        this.LabelRow("Hit text", "phit", c.PositionalHitText);
+        this.Check("On a miss##pt", c.PositionalMissTextEnabled, v => c.PositionalMissTextEnabled = v);
+        this.LabelRow("Miss text", "pmiss", c.PositionalMissText);
+        ImGui.Separator();
+
+        ImGui.Text("Sound (the game's chat sounds 1 to 16):");
+        this.Check("On a hit##ps", c.PositionalHitSoundEnabled, v => c.PositionalHitSoundEnabled = v);
+        ImGui.SameLine(220);
+        this.Sound("hit", c.PositionalHitSound, v => c.PositionalHitSound = v);
+        this.Check("On a miss##ps", c.PositionalMissSoundEnabled, v => c.PositionalMissSoundEnabled = v);
+        ImGui.SameLine(220);
+        this.Sound("miss", c.PositionalMissSound, v => c.PositionalMissSound = v);
+        ImGui.Separator();
+
+        this.Check("After each fight, show my positional hits in chat", c.PositionalReportEnabled, v => c.PositionalReportEnabled = v);
+
+        if (!this.plugin.Positionals.Active)
+        {
+            ImGui.Spacing();
+            ImGui.TextColored(new Vector4(1f, 0.6f, 0.3f, 1f), "Positional detection is off (the game may have changed).");
+        }
+        else
+        {
+            this.HookNote();
+        }
+    }
+
+    private void Sound(string id, int value, Action<int> set)
+    {
+        var v = value;
+        ImGui.SetNextItemWidth(120);
+        if (ImGui.SliderInt($"##snd-{id}", ref v, 1, 16))
+        {
+            set(v);
+            this.config.Save();
+        }
+
+        ImGui.SameLine();
+        if (ImGui.Button($"Play##play-{id}"))
+            Positionals.PlayChatSound(v);
     }
 
     // ---------------- Cast bars ----------------

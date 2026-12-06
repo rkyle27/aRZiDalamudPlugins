@@ -31,11 +31,13 @@ public sealed class FlyTextStyler : IDisposable
 
     private readonly Configuration config;
     private readonly HitLog hitLog;
+    private readonly Positionals positionals;
 
-    public FlyTextStyler(Configuration config, HitLog hitLog)
+    public FlyTextStyler(Configuration config, HitLog hitLog, Positionals positionals)
     {
         this.config = config;
         this.hitLog = hitLog;
+        this.positionals = positionals;
         Services.FlyTextGui.FlyTextCreated += this.OnFlyTextCreated;
     }
 
@@ -124,6 +126,15 @@ public sealed class FlyTextStyler : IDisposable
                 }
             }
 
+            // ---- 1b. positional hit / miss (my own damage only) ----
+            var positional = PositionalResult.None;
+            if (fromMe && !isHeal && group == Group.Actions)
+                positional = this.positionals.Take(info.ActionId, info.TargetId, val1);
+            if (positional == PositionalResult.Hit && this.config.PositionalHitColorEnabled)
+                color = ImGui.GetColorU32(this.config.PositionalHitColor);
+            else if (positional == PositionalResult.Miss && this.config.PositionalMissColorEnabled)
+                color = ImGui.GetColorU32(this.config.PositionalMissColor);
+
             // ---- 2. action name (text1) ----
             if (known)
             {
@@ -138,6 +149,11 @@ public sealed class FlyTextStyler : IDisposable
             // ---- 3. subtitle (text2): crit / direct hit label, then "from <name>", then what the game had ----
             var parts = new List<Payload>();
 
+            if (positional == PositionalResult.Hit && this.config.PositionalHitTextEnabled)
+                AddLabel(parts, this.config.PositionalHitText);
+            else if (positional == PositionalResult.Miss && this.config.PositionalMissTextEnabled)
+                AddLabel(parts, this.config.PositionalMissText);
+
             var level = HitLevel(kind);
             if (level > 0 && this.config.LabelsEnabled && this.LabelGroupOn(group) && this.LabelWhoOn(group, known, outgoing, incoming, fromPet, isHeal, fromMe, toMe))
             {
@@ -147,6 +163,8 @@ public sealed class FlyTextStyler : IDisposable
                     2 => this.config.DirectHitLabel,
                     _ => this.config.CritDirectHitLabel,
                 };
+                if (parts.Count > 0 && !string.IsNullOrEmpty(label.Text))
+                    parts.Add(new TextPayload(" "));
                 AddLabel(parts, label);
             }
 

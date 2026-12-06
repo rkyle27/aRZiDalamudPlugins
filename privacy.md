@@ -17,6 +17,7 @@ You can delete it at any time: remove the plugin in `/xlplugins`, or delete the 
 ## 3. What it reads while the game runs
 - **Fly text** (the flying damage and healing numbers) as the game creates it, to add labels and colors.
 - **Who hit whom** for each number (from the game's own screen log), to tell your damage, damage you take and your pet's damage apart, and to show "from <name>".
+- **The results of your own actions** (the damage bonus the game sends with each hit), to tell whether a positional hit, and **whether you are in combat**, to show the positional summary after a fight. The summary is printed only in your own chat window.
 - **The action your target or focus target is casting**, to color the cast bar.
 - **The game's own data sheets** (action attack types, text colors).
 
