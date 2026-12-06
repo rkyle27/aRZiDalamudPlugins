@@ -15,7 +15,7 @@
   <ItemGroup>
     <!-- Plugin installer icon: DalamudPackager puts images\icon.png next to latest.zip.
          (12/06) images\icon.png is added later by the owner (see images\ICON_PLACEHOLDER.txt). -->
-    <Content Include="images\icon.png" Condition="Exists('images\icon.png')">
+    <Content Include="images\icon.png">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
   </ItemGroup>
