@@ -1,0 +1,399 @@
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using Dalamud.Bindings.ImGui;
+using Dalamud.Interface.Windowing;
+
+namespace PartyCooldowns.Windows;
+
+/// <summary>(12/06) What the overlay draws for one icon (same as the ACT version's DrawIcon).</summary>
+public sealed class DrawIcon
+{
+    public Vector2 Pos;           // top-left, relative to the content start
+    public float Size;
+    public uint IconId;           // game icon id (0 = none: a box with letters)
+    public string Label = string.Empty;
+    public string Tip = string.Empty;
+    public bool IsJob;
+    public double Remaining;      // seconds until the next charge
+    public double Fraction;       // 0..1 of the recast still to go (only when no charge is left)
+    public int Available;
+    public int MaxCharges;
+}
+
+/// <summary>
+/// (12/06) The overlay: one row per party member, the job icon then that member's cooldown icons.
+/// Ready = normal icon; used = grey + clockwise dark sweep + seconds; charges in the corner; hover = tooltip.
+/// Locked = can't be moved (hover still works). Unlocked = a border, and "drag me" when there is no party.
+/// </summary>
+public sealed class OverlayWindow : Window
+{
+    private const uint Black = 0xE6000000;   // ImGui colors are 0xAABBGGRR
+
+    private readonly Plugin plugin;
+    private readonly Configuration config;
+    private List<DrawIcon> icons = new();
+    private Vector2 layoutSize;
+    private int pushedVars;
+    private int pushedColors;
+    private bool resetRequested;
+
+    public OverlayWindow(Plugin plugin)
+        : base("Party Cooldowns overlay###PartyCooldownsOverlay")
+    {
+        this.plugin = plugin;
+        this.config = plugin.Configuration;
+        this.Position = new Vector2(this.config.PosX, this.config.PosY);
+        this.PositionCondition = ImGuiCond.FirstUseEver;
+
+        // The overlay's own lock / transparency are the settings; Dalamud's window extras are not used on it.
+        this.RespectCloseHotkey = false;
+        this.DisableWindowSounds = true;
+        this.AllowPinning = false;
+        this.AllowClickthrough = false;
+        this.AllowBackgroundBlur = false;
+        this.ShowCloseButton = false;
+    }
+
+    /// <summary>"Reset overlay position": moves the overlay to the top-left (as the ACT button did).</summary>
+    public void ResetPosition()
+    {
+        this.config.PosX = 50;
+        this.config.PosY = 50;
+        this.config.Save();
+        this.Position = new Vector2(50, 50);
+        this.PositionCondition = ImGuiCond.Always;
+        this.resetRequested = true;
+    }
+
+    public override bool DrawConditions()
+    {
+        this.icons = this.BuildLayout(out this.layoutSize);
+
+        // locked and nothing to show: nothing on screen (the ACT overlay was 1 pixel then)
+        return this.icons.Count > 0 || !this.config.Locked;
+    }
+
+    public override void PreDraw()
+    {
+        var flags = ImGuiWindowFlags.NoTitleBar | ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse |
+                    ImGuiWindowFlags.NoCollapse | ImGuiWindowFlags.AlwaysAutoResize | ImGuiWindowFlags.NoSavedSettings |
+                    ImGuiWindowFlags.NoFocusOnAppearing | ImGuiWindowFlags.NoNav | ImGuiWindowFlags.NoDocking;
+        if (this.config.Locked)
+            flags |= ImGuiWindowFlags.NoMove | ImGuiWindowFlags.NoResize;
+        this.Flags = flags;
+
+        var bg = this.config.BgOpacity / 100f;
+        if (!this.config.Locked)
+            bg = Math.Max(bg, 60f / 255f);   // unlocked: always something to grab
+        this.BgAlpha = bg;
+
+        ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new Vector2(4, 4));
+        ImGui.PushStyleVar(ImGuiStyleVar.WindowRounding, 6f);
+        ImGui.PushStyleVar(ImGuiStyleVar.WindowBorderSize, this.config.Locked ? 0f : 1f);
+        ImGui.PushStyleVar(ImGuiStyleVar.WindowMinSize, new Vector2(1, 1));
+        this.pushedVars = 4;
+        ImGui.PushStyleColor(ImGuiCol.WindowBg, new Vector4(10 / 255f, 10 / 255f, 14 / 255f, 1f));
+        ImGui.PushStyleColor(ImGuiCol.Border, new Vector4(1f, 200 / 255f, 60 / 255f, 200 / 255f));
+        this.pushedColors = 2;
+    }
+
+    public override void PostDraw()
+    {
+        ImGui.PopStyleColor(this.pushedColors);
+        ImGui.PopStyleVar(this.pushedVars);
+        this.pushedColors = 0;
+        this.pushedVars = 0;
+        if (this.resetRequested)
+        {
+            this.resetRequested = false;
+            this.PositionCondition = ImGuiCond.FirstUseEver;
+        }
+    }
+
+    public override void Draw()
+    {
+        var origin = ImGui.GetCursorScreenPos();
+        if (this.icons.Count == 0)
+        {
+            ImGui.Text("Party Cooldowns (drag me)");
+        }
+        else
+        {
+            ImGui.Dummy(this.layoutSize);
+            var dl = ImGui.GetWindowDrawList();
+            foreach (var d in this.icons)
+                this.DrawOne(dl, origin, d);
+
+            if (ImGui.IsWindowHovered())
+            {
+                foreach (var d in this.icons)
+                {
+                    var min = origin + d.Pos;
+                    if (ImGui.IsMouseHoveringRect(min, min + new Vector2(d.Size, d.Size)))
+                    {
+                        ImGui.SetTooltip(d.Tip);
+                        break;
+                    }
+                }
+            }
+        }
+
+        // remember where the overlay was moved to
+        if (!this.config.Locked && !ImGui.IsMouseDown(ImGuiMouseButton.Left))
+        {
+            var pos = ImGui.GetWindowPos();
+            var x = (int)Math.Round(pos.X);
+            var y = (int)Math.Round(pos.Y);
+            if (x != this.config.PosX || y != this.config.PosY)
+            {
+                this.config.PosX = x;
+                this.config.PosY = y;
+                this.config.Save();
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------
+    //  Which members, in which order (same as the ACT version)
+    // ------------------------------------------------------------------
+    public List<Member> BuildRowsMembers()
+    {
+        var c = this.config;
+        var list = c.TestParty ? new List<Member>(this.plugin.TestParty.Members) : this.plugin.Party.Snapshot();
+        if (c.OrderByRole)
+        {
+            list.Sort((a, b) =>
+            {
+                int ra = c.RoleOrder.IndexOf(Jobs.RoleOf(a.Job)), rb = c.RoleOrder.IndexOf(Jobs.RoleOf(b.Job));
+                if (ra != rb)
+                    return ra.CompareTo(rb);
+                int ja = c.JobOrder.IndexOf(Jobs.AbbrOf(a.Job)), jb = c.JobOrder.IndexOf(Jobs.AbbrOf(b.Job));
+                if (ja < 0)
+                    ja = 99;
+                if (jb < 0)
+                    jb = 99;
+                if (ja != jb)
+                    return ja.CompareTo(jb);
+                return a.PartySlot.CompareTo(b.PartySlot);
+            });
+        }
+
+        var myId = this.plugin.Party.MyId;
+        if (c.MeFirst && !c.TestParty && myId != 0)
+        {
+            var at = list.FindIndex(mm => mm.EntityId == myId);
+            if (at > 0)
+            {
+                var me = list[at];
+                list.RemoveAt(at);
+                list.Insert(0, me);
+            }
+        }
+
+        return list;
+    }
+
+    private List<DrawIcon> BuildLayout(out Vector2 size)
+    {
+        var c = this.config;
+        var list = new List<DrawIcon>();
+        float s = c.IconSize;
+        float maxW = 0, y = 0;
+        var now = DateTime.UtcNow;
+        var skills = this.plugin.Skills.Skills;
+        foreach (var m in this.BuildRowsMembers())
+        {
+            float x = 0;
+            var lvl = Cooldowns.LevelOf(m);
+            list.Add(new DrawIcon
+            {
+                Pos = new Vector2(x, y),
+                Size = s,
+                IsJob = true,
+                IconId = Icons.JobIcon(m.Job),
+                Label = Jobs.AbbrOf(m.Job),
+                Tip = m.Name + "  (" + Jobs.AbbrOf(m.Job) + " lv " + lvl + ")",
+            });
+            x += s + (c.Spacing * 2) + 2;
+
+            var doneGroups = new HashSet<string>();
+            foreach (var sk in skills)
+            {
+                if (!Cooldowns.SkillFor(m, sk))
+                    continue;
+                if (!c.CategoryOn(sk.Category))
+                    continue;
+                if (doneGroups.Contains(sk.Group))
+                    continue;
+                var vis = Cooldowns.VisibleSkill(skills, m, sk.Group);
+                if (vis == null)
+                    continue;   // not learned at this level
+                doneGroups.Add(sk.Group);
+
+                var d = new DrawIcon
+                {
+                    Pos = new Vector2(x, y),
+                    Size = s,
+                    IconId = vis.Ids.Count > 0 ? this.plugin.Icons.ActionIcon(vis.Ids[0]) : 0,
+                    Label = vis.Name,
+                    MaxCharges = Math.Max(1, vis.ChargesAt(lvl)),
+                };
+                var recast = vis.RecastAt(lvl);
+                int used;
+                double remaining;
+                if (c.TestParty)
+                    this.plugin.TestParty.State(m, vis, recast, d.MaxCharges, now, out used, out remaining);
+                else
+                    this.plugin.Cooldowns.GetState(m.EntityId, vis.Group, now, out used, out remaining);
+                d.Available = Math.Max(0, d.MaxCharges - used);
+                d.Remaining = used > 0 ? remaining : 0;
+                d.Fraction = (d.Available == 0 && recast > 0) ? Math.Clamp(remaining / recast, 0, 1) : 0;
+                var first = m.Name.IndexOf(' ') > 0 ? m.Name[..m.Name.IndexOf(' ')] : m.Name;
+                d.Tip = vis.Name + " - " + first + "\n" +
+                        (used == 0 ? "Ready" : (d.Available > 0 ? d.Available + " of " + d.MaxCharges + " ready, next in " + Secs(remaining)
+                                                                : "Ready in " + Secs(remaining))) +
+                        "   (recast " + recast + " s" + (d.MaxCharges > 1 ? ", " + d.MaxCharges + " charges" : string.Empty) + ")";
+                list.Add(d);
+                x += s + c.Spacing;
+            }
+
+            maxW = Math.Max(maxW, x - c.Spacing);
+            y += s + c.RowSpacing;
+        }
+
+        size = list.Count == 0 ? Vector2.Zero : new Vector2(Math.Max(maxW, s), y - c.RowSpacing);
+        return list;
+    }
+
+    private static string Secs(double s)
+    {
+        var t = (int)Math.Ceiling(s);
+        if (t >= 60)
+            return (t / 60) + ":" + (t % 60).ToString("00");
+        return t + " s";
+    }
+
+    // ------------------------------------------------------------------
+    //  Drawing one icon
+    // ------------------------------------------------------------------
+    private void DrawOne(ImDrawListPtr dl, Vector2 origin, DrawIcon d)
+    {
+        var alpha = this.config.IconOpacity / 100f;
+        var cooling = !d.IsJob && d.Available == 0;
+        var min = origin + d.Pos;
+        var max = min + new Vector2(d.Size, d.Size);
+
+        var normal = Icons.Normal(d.IconId);
+        if (normal != null)
+        {
+            if (cooling)
+            {
+                var grey = this.plugin.Icons.Grey(d.IconId);
+                if (grey != null)
+                    dl.AddImage(grey.Handle, min, max, Vector2.Zero, Vector2.One, Color(1f, 1f, 1f, alpha));
+                else
+                    dl.AddImage(normal.Handle, min, max, Vector2.Zero, Vector2.One, Color(0.5f, 0.5f, 0.5f, alpha));
+            }
+            else
+            {
+                dl.AddImage(normal.Handle, min, max, Vector2.Zero, Vector2.One, Color(1f, 1f, 1f, alpha));
+            }
+        }
+        else
+        {
+            // no picture: a box with the name's letters (as the ACT version)
+            var box = d.IsJob ? Color(60 / 255f, 70 / 255f, 110 / 255f, alpha)
+                      : cooling ? Color(60 / 255f, 60 / 255f, 60 / 255f, alpha)
+                      : Color(70 / 255f, 110 / 255f, 70 / 255f, alpha);
+            dl.AddRectFilled(min, max, box);
+            var txt = Short(d.Label);
+            var fs = Math.Max(6f, d.Size * 0.26f);
+            var ts = TextSize(txt, fs);
+            dl.AddText(ImGui.GetFont(), fs, min + ((new Vector2(d.Size, d.Size) - ts) / 2), Color(1f, 1f, 1f, alpha), txt);
+        }
+
+        if (d.IsJob)
+            return;
+
+        // cooldown sweep: the dark part shrinks clockwise from 12 o'clock
+        if (cooling && d.Fraction > 0)
+        {
+            dl.PushClipRect(min, max, true);
+            var center = (min + max) / 2;
+            var radius = d.Size * 0.75f;
+            var a1 = (float)(-Math.PI / 2 + (2 * Math.PI));
+            var a0 = (float)(a1 - (2 * Math.PI * d.Fraction));
+            var segments = Math.Max(2, (int)(64 * d.Fraction));
+            var dark = Color(0, 0, 0, (150 / 255f) * alpha);
+            var prev = center + (radius * new Vector2(MathF.Cos(a0), MathF.Sin(a0)));
+            for (var i = 1; i <= segments; i++)
+            {
+                var a = a0 + ((a1 - a0) * i / segments);
+                var p = center + (radius * new Vector2(MathF.Cos(a), MathF.Sin(a)));
+                dl.AddTriangleFilled(center, prev, p, dark);
+                prev = p;
+            }
+
+            dl.PopClipRect();
+        }
+
+        // seconds left
+        if (d.Remaining > 0 && (cooling || d.MaxCharges > 1))
+        {
+            var secs = ((int)Math.Ceiling(d.Remaining)).ToString();
+            var fs = cooling ? d.Size * 0.42f : d.Size * 0.28f;
+            var areaMin = min;
+            var areaSize = cooling ? new Vector2(d.Size, d.Size) : new Vector2(d.Size, d.Size * 0.5f);
+            var ts = TextSize(secs, fs);
+            OutlinedText(dl, secs, fs, areaMin + ((areaSize - ts) / 2), 0xFFFFFFFF);
+        }
+
+        // charges left (bottom right)
+        if (d.MaxCharges > 1)
+        {
+            var txt = d.Available.ToString();
+            var fs = d.Size * 0.30f;
+            var ts = TextSize(txt, fs);
+            var col = d.Available > 0 ? Color(1f, 230 / 255f, 120 / 255f, 1f) : Color(200 / 255f, 200 / 255f, 200 / 255f, 1f);
+            OutlinedText(dl, txt, fs, max - ts - new Vector2(1, 0), col);
+        }
+    }
+
+    private static uint Color(float r, float g, float b, float a) => ImGui.ColorConvertFloat4ToU32(new Vector4(r, g, b, a));
+
+    private static Vector2 TextSize(string text, float fontSize)
+    {
+        var baseSize = ImGui.GetFontSize();
+        var size = ImGui.CalcTextSize(text);
+        return baseSize > 0 ? size * (fontSize / baseSize) : size;
+    }
+
+    private static void OutlinedText(ImDrawListPtr dl, string text, float fontSize, Vector2 pos, uint fill)
+    {
+        if (fontSize < 5)
+            fontSize = 5;
+        var font = ImGui.GetFont();
+        var o = Math.Max(1f, fontSize / 12f);
+        for (var dx = -1; dx <= 1; dx++)
+        {
+            for (var dy = -1; dy <= 1; dy++)
+            {
+                if (dx != 0 || dy != 0)
+                    dl.AddText(font, fontSize, pos + new Vector2(dx * o, dy * o), Black, text);
+            }
+        }
+
+        dl.AddText(font, fontSize, pos, fill, text);
+    }
+
+    private static string Short(string name)
+    {
+        if (string.IsNullOrEmpty(name))
+            return "?";
+        var w = name.Split(new[] { ' ', '\'' }, StringSplitOptions.RemoveEmptyEntries);
+        if (w.Length >= 2)
+            return (w[0][..1] + w[1][..1]).ToUpperInvariant();
+        return name.Length <= 3 ? name : name[..3];
+    }
+}

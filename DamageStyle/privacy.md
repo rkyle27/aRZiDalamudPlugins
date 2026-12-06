@@ -31,4 +31,4 @@ Damage Style collects no personal data from anyone, including children.
 If this policy changes, the new version is published in this repository with a new effective date.
 
 ## 6. Contact
-aRZi, through this repository on GitHub: https://github.com/rkyle27/damage-style-plugin
+aRZi, through this repository on GitHub: https://github.com/rkyle27/aRZiDalamudPlugins

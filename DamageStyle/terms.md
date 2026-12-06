@@ -8,7 +8,7 @@ By installing or using Damage Style, you agree to these Terms. If you do not agr
 Damage Style is a free Dalamud plugin for FINAL FANTASY XIV made by aRZi as a personal fan project. It changes how the game's own flying damage and healing numbers look on your screen. It is provided **"as is" and "as available"**, without warranties of any kind.
 
 ## 2. Open source (GNU AGPL-3.0)
-The source code is public under the GNU Affero General Public License v3.0 ([LICENSE](LICENSE)). You may view, copy and modify it under that license. If you share a modified version, you must share its source code under the same license.
+The source code is public under the GNU Affero General Public License v3.0 ([LICENSE](../LICENSE)). You may view, copy and modify it under that license. If you share a modified version, you must share its source code under the same license.
 
 ## 3. Third-party tools and the game's rules
 Dalamud plugins are third-party tools. Square Enix's FINAL FANTASY XIV User Agreement does not allow third-party tools. Damage Style only changes what **you** see (labels and colors of numbers on your own screen); it does not automate anything, does not change what the game sends to the server, and does not give any gameplay advantage. Even so, the risk of using third-party tools is never zero. **You use Damage Style at your own risk.**
@@ -38,4 +38,4 @@ These Terms are governed by the laws of Japan.
 These Terms may be updated. Continued use of Damage Style after an update means you accept the new Terms.
 
 ## 12. Contact
-aRZi, through this repository on GitHub: https://github.com/rkyle27/damage-style-plugin
+aRZi, through this repository on GitHub: https://github.com/rkyle27/aRZiDalamudPlugins

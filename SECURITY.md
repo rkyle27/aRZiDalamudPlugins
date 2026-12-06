@@ -1,6 +1,6 @@
 # Security Policy
 
-Damage Style's code is public so anyone can check that it is safe. Thank you for helping keep its users protected.
+The code of every plugin here (Damage Style, Party Cooldowns) is public so anyone can check that it is safe. Thank you for helping keep their users protected.
 
 ## Reporting a problem
 **Please do not open a public GitHub issue for security problems.**
@@ -10,8 +10,10 @@ Report it privately with GitHub's **"Report a vulnerability"** button on the Sec
 Please include what you found, where (file / setting), and how to reproduce it.
 
 ## Rules
-- Only test on your **own** game client and your own copy of the plugin.
+- Only test on your **own** game client and your own copy of the plugins.
 - No spamming or social engineering.
 
 ## What this repository does not contain
-No keys, tokens, passwords or user data. The plugin has no server. Its only network request downloads DamageInfo's public positional table (a Google Sheet) when it loads.
+No keys, tokens, passwords or user data. The plugins have no server.
+- **Damage Style:** its only network request downloads DamageInfo's public positional table (a Google Sheet) when it loads.
+- **Party Cooldowns:** no network code at all.

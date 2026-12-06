@@ -1,0 +1,20 @@
+{
+  "Author": "aRZi",
+  "Name": "Party Cooldowns",
+  "Punchline": "See your party's important cooldowns: job icons, then each member's mitigation, heals and party buffs with a cooldown sweep.",
+  "Description": "An overlay with one row per party member: the job icon, then that member's important cooldowns.\n- Tank mitigation, party mitigation (Feint, Addle, Reprisal, Mantra and more), healer cooldowns, party buffs, personal shields and utility.\n- A used skill turns grey with a clockwise sweep and the seconds left, like in game. Skills with charges show how many are ready.\n- Reads the party, its order, jobs and levels from the game. Skills above the (synced) level are hidden.\n- Hover an icon for the skill name, who and time left.\n- Order like the party list, or by role and job. Lock, transparency, icon size and spacing, keyboard shortcuts.\n- The skill list is a text file you can edit.\n\nOpen the settings with /partycd. Not affiliated with or endorsed by Square Enix.",
+  "RepoUrl": "https://github.com/rkyle27/aRZiDalamudPlugins",
+  "Tags": [
+    "party",
+    "cooldown",
+    "cooldowns",
+    "mitigation",
+    "raid",
+    "overlay",
+    "buffs"
+  ],
+  "ApplicableVersion": "any",
+  "DalamudApiLevel": 15,
+  "AcceptsFeedback": false,
+  "IconUrl": "https://raw.githubusercontent.com/rkyle27/aRZiDalamudPlugins/main/PartyCooldowns/images/icon.png"
+}

@@ -1,12 +1,13 @@
 name: Release
 
 on:
-  push:
-    tags: ['v*']
   workflow_dispatch:
     inputs:
-      tag:
-        description: 'Version tag to create, e.g. v0.1.0'
+      plugin:
+        description: 'Plugin folder: DamageStyle or PartyCooldowns'
+        required: true
+      version:
+        description: 'Version, e.g. 0.3.2 (the tag becomes <plugin>-v<version>)'
         required: true
 
 permissions:
@@ -32,20 +33,28 @@ jobs:
           "DALAMUD_HOME=$env:RUNNER_TEMP\dalamud" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
 
 
-      - name: Restore (locked to packages.lock.json)
-        run: dotnet restore DamageStyle/DamageStyle.csproj --locked-mode
+      - name: Restore (locked to packages.lock.json) and build
+        shell: pwsh
+        env:
+          PLUGIN: ${{ github.event.inputs.plugin }}
+        run: |
+          if ($env:PLUGIN -notin @("DamageStyle", "PartyCooldowns")) { throw "Unknown plugin $env:PLUGIN" }
+          dotnet restore "$env:PLUGIN/$env:PLUGIN.csproj" --locked-mode
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          dotnet build "$env:PLUGIN/$env:PLUGIN.csproj" --configuration Release --no-restore
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-      - name: Build
-        run: dotnet build DamageStyle/DamageStyle.csproj --configuration Release --no-restore
-
-      - name: Create the GitHub Release with latest.zip
+      - name: Create the GitHub Release with <plugin>.zip
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.event.inputs.tag || github.ref_name }}
+          PLUGIN: ${{ github.event.inputs.plugin }}
+          VERSION: ${{ github.event.inputs.version }}
         run: |
-          gh release create "$env:TAG" "DamageStyle/bin/Release/DamageStyle/latest.zip" `
+          $tag = "$env:PLUGIN-v$env:VERSION"
+          Copy-Item "$env:PLUGIN/bin/Release/$env:PLUGIN/latest.zip" "$env:RUNNER_TEMP/$env:PLUGIN.zip"
+          gh release create "$tag" "$env:RUNNER_TEMP/$env:PLUGIN.zip" `
             --target "$env:GITHUB_SHA" `
             --repo "$env:GITHUB_REPOSITORY" `
-            --title "Damage Style $env:TAG" `
-            --notes "Damage Style $env:TAG. Install through the custom plugin repository: https://raw.githubusercontent.com/rkyle27/damage-style-plugin/main/repo.json"
+            --title "$env:PLUGIN v$env:VERSION" `
+            --notes "$env:PLUGIN v$env:VERSION. Install through the custom plugin repository: https://raw.githubusercontent.com/rkyle27/aRZiDalamudPlugins/main/repo.json"
