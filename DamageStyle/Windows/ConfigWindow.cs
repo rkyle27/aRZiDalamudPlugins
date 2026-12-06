@@ -248,7 +248,8 @@ public sealed class ConfigWindow : Window
     private void DrawPositionals()
     {
         var c = this.config;
-        ImGui.TextWrapped($"Shows whether your positional actions (MNK, DRG, NIN, SAM, RPR, VPR) hit from the right side. Works at level {PositionalTable.Level}, made for patch {PositionalTable.Patch}. Viper's Flanksting / Flanksbane / Hindsting / Hindsbane are not included yet.");
+        ImGui.TextWrapped("Shows whether your positional actions (MNK, DRG, NIN, SAM, RPR, VPR) hit from the right side.");
+        ImGui.TextDisabled("Table: " + this.plugin.Positionals.Sheet.Current.Source);
         ImGui.Separator();
 
         ImGui.Text("Number color:");

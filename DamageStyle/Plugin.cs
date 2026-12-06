@@ -11,7 +11,9 @@ namespace DamageStyle;
 /// (critical direct hit) it will say so like on photos."
 /// (12/06, 02:50) owner: "remove damage font then. I dont need it. Just damage info with additional texts."
 /// (12/06, 09:24) owner chose positionals option A: the table is built in (PositionalTable.cs), nothing is downloaded.
-/// Damage Style changes the game's own fly text; it never sends anything anywhere (no network calls).
+/// (12/06, 10:25) owner switched to B: "just make the plugin use it everyload like damageinfo" -> PositionalSheet.cs.
+/// Damage Style changes the game's own fly text; it sends nothing about the player anywhere. Its ONLY network request
+/// is downloading DamageInfo's public positional table (PositionalSheet.cs) when it loads.
 /// </summary>
 public sealed class Plugin : IDalamudPlugin
 {

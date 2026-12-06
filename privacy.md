@@ -5,14 +5,15 @@
 Damage Style is a Dalamud plugin for FINAL FANTASY XIV made by aRZi. This policy explains what it does with data.
 
 ## 1. Short version
-Damage Style **sends nothing anywhere**. It has no network code at all: no telemetry, no analytics, no accounts, no logins, no cookies, no update checks of its own. (Dalamud itself downloads and updates plugins from the address you add in its settings; that is Dalamud, not this plugin.)
+Damage Style **sends nothing about you anywhere**. No telemetry, no analytics, no accounts, no logins, no cookies, no update checks of its own. Its only network request: each time it loads, it **downloads DamageInfo's public positional table** (a Google Sheet, the same one the DamageInfo plugin uses) to tell positional hits from misses. That request asks for the table and nothing else; like any web request, Google sees your IP address. (Dalamud itself downloads and updates plugins from the address you add in its settings; that is Dalamud, not this plugin.)
 
 ## 2. What stays on your computer
 | What | Where | Why |
 |---|---|---|
 | Your settings (label texts and colors, damage colors, which options are on) | Dalamud's plugin config file for Damage Style | So your settings are kept between game sessions |
+| A copy of DamageInfo's downloaded positional table (`positionals.csv`) | The plugin's config folder | Used when the download fails |
 
-You can delete it at any time: remove the plugin in `/xlplugins`, or delete the Damage Style config file.
+You can delete both at any time: remove the plugin in `/xlplugins`, or delete the Damage Style config file and folder.
 
 ## 3. What it reads while the game runs
 - **Fly text** (the flying damage and healing numbers) as the game creates it, to add labels and colors.

@@ -3,7 +3,8 @@ using System.Collections.Generic;
 namespace DamageStyle;
 
 /// <summary>
-/// (12/06) The built-in positional table (owner chose option A: nothing is downloaded).
+/// (12/06) The built-in positional table. Since v0.3.1 (owner's choice B) it is only the FALLBACK, used when
+/// DamageInfo's table can't be downloaded and there is no saved copy.
 /// UPDATE THIS FILE when a patch changes MNK / DRG / NIN / SAM / RPR / VPR potencies or traits
 /// (see Documents/Claude Dalamud/UPDATE_LIST.md on the owner's PC).
 /// HitValues = the damage effect's bonus percent (Param2) when the positional landed:

@@ -10,7 +10,7 @@ A Dalamud plugin for FINAL FANTASY XIV that changes the game's own flying damage
 
 ![Labels under the numbers (illustration)](docs/labels-example.png)
 
-Damage Style only changes what **you** see on your own screen. It has no network code, sends nothing anywhere, and automates nothing.
+Damage Style only changes what **you** see on your own screen. It sends nothing about you anywhere and automates nothing. Its only download is DamageInfo's public positional table, once each time it loads.
 
 ## Install
 
@@ -62,13 +62,12 @@ Open the settings with **`/dmgstyle`** (or the cog next to Damage Style in `/xlp
 
 ![Positionals tab](docs/settings-positionals.png)
 
-- Everything here is **off** until you tick it. It works on your own positional actions at level 100.
+- Everything here is **off** until you tick it. It works on your own positional actions, at any level.
 - **Number color:** color the number when the positional hit or missed.
 - **Text under the number:** add your own text on a hit or a miss (with **Own color** like the hit labels). If the number also has a hit label, the positional text comes first.
 - **Sound:** play one of the game's chat sounds (the same as `<se.1>` to `<se.16>`) on a hit or a miss. **Play** lets you hear it.
 - **After each fight** prints your positional hits in chat when combat ends, for example `[Damage Style] Positionals 12 / 14 (85.7%) in 3:41`.
-- Covered at level 100: Demolish, Pouncing Coeurl, Chaotic Spring, Wheeling Thrust, Fang and Claw, Aeolian Edge, Armor Crush, Gekko, Kasha, Gibbet, Gallows, Executioner's Gibbet, Executioner's Gallows, Hunter's Coil and Swiftskin's Coil. **Not yet:** Viper's Flanksting Strike, Flanksbane Fang, Hindsting Strike and Hindsbane Fang (they need an in-game check first).
-- The numbers that tell a hit from a miss are built into the plugin, for the patch shown on the tab. After a patch that changes melee potencies, positionals can be wrong until Damage Style is updated.
+- The numbers that tell a hit from a miss come from **DamageInfo's public positional table**, downloaded each time Damage Style loads, so they stay as current as DamageInfo's. The tab shows which table is in use. If the download fails, the last saved copy is used; with no copy at all, a small built-in table (level 100 only) is used.
 
 ### 5. Cast bars
 
@@ -85,7 +84,7 @@ Open the settings with **`/dmgstyle`** (or the cog next to Damage Style in `/xlp
 
 ## Privacy and terms
 
-- [Privacy Policy](privacy.md): nothing is sent anywhere; your settings stay on your computer.
+- [Privacy Policy](privacy.md): nothing about you is sent anywhere; the only download is DamageInfo's positional table; your settings stay on your computer.
 - [Terms of Use](terms.md)
 - [Security Policy](SECURITY.md)
 

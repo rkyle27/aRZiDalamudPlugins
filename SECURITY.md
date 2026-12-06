@@ -14,4 +14,4 @@ Please include what you found, where (file / setting), and how to reproduce it.
 - No spamming or social engineering.
 
 ## What this repository does not contain
-No keys, tokens, passwords or user data. The plugin has no network code and no server.
+No keys, tokens, passwords or user data. The plugin has no server. Its only network request downloads DamageInfo's public positional table (a Google Sheet) when it loads.

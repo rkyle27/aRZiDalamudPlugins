@@ -18,10 +18,10 @@ public enum PositionalResult
 }
 
 /// <summary>
-/// (12/06) owner chose "A": positionals with the table built into the plugin (nothing downloaded).
+/// (12/06) positionals. v0.3.0 used a built-in table (A); v0.3.1 uses DamageInfo's downloaded table (owner's choice B).
 /// The game tells how much of a hit's potency came from bonuses (combo + positional) in the damage effect's
-/// Param2. <see cref="PositionalTable"/> lists, per action, which Param2 values mean "positional hit".
-/// Only my own actions at the level the table is made for; anything else is <see cref="PositionalResult.None"/>.
+/// Param2. <see cref="PositionalSheet"/> (DamageInfo's public table, owner's choice B) lists, per action, which
+/// Param2 values mean "positional hit"; any other value is a miss. Only my own actions.
 /// </summary>
 public sealed unsafe class Positionals : IDisposable
 {
@@ -29,6 +29,7 @@ public sealed unsafe class Positionals : IDisposable
     private static readonly long KeepTicks = TimeSpan.FromSeconds(10).Ticks;
 
     private readonly Configuration config;
+    private readonly PositionalSheet sheet;
     private readonly Hook<ActionEffectHandler.Delegates.Receive>? hook;
     private readonly List<(uint ActionId, uint TargetId, int Value, PositionalResult Result, long Ticks)> pending = new();
     private readonly object gate = new();
@@ -39,9 +40,12 @@ public sealed unsafe class Positionals : IDisposable
 
     public bool Active => this.hook != null;
 
+    public PositionalSheet Sheet => this.sheet;
+
     public Positionals(Configuration config)
     {
         this.config = config;
+        this.sheet = new PositionalSheet();
         try
         {
             if (ActionEffectHandler.MemberFunctionPointers.Receive == null)
@@ -64,6 +68,7 @@ public sealed unsafe class Positionals : IDisposable
         Services.Condition.ConditionChange -= this.OnConditionChange;
         this.hook?.Disable();
         this.hook?.Dispose();
+        this.sheet.Dispose();
     }
 
     /// <summary>Takes the result for my damage number (action, target, amount), if there is one.</summary>
@@ -78,9 +83,13 @@ public sealed unsafe class Positionals : IDisposable
                 if (p.Value == value && p.TargetId == targetId && (p.ActionId == actionId || actionId == 0))
                 {
                     this.pending.RemoveAt(i);
+                    Services.Log.Info($"Damage Style positional: matched fly text {value} on target {targetId} -> {p.Result}");
                     return p.Result;
                 }
             }
+
+            if (this.pending.Count > 0)
+                Services.Log.Info($"Damage Style positional: NO match for fly text {value} (action {actionId}, target {targetId}); waiting: {this.pending.Count}");
         }
 
         return PositionalResult.None;
@@ -102,18 +111,11 @@ public sealed unsafe class Positionals : IDisposable
         try
         {
             var me = Services.ObjectTable.LocalPlayer;
-            if (me != null && casterEntityId == me.EntityId && header != null
-                && PositionalTable.LogOnly.Contains(header->ActionId))
-            {
-                for (var t = 0; t < header->NumTargets; t++)
-                    foreach (var e in effects[t].Effects)
-                        if (e.Type == EffectDamage)
-                            Services.Log.Info($"Damage Style positional check: action {header->ActionId} level {me.Level} bonus {e.Param2}");
-            }
-            else if (me != null && casterEntityId == me.EntityId && header != null && this.AnyOn()
-                && me.Level == PositionalTable.Level
-                && (PositionalTable.Actions.TryGetValue(header->ActionId, out var action)
-                    || PositionalTable.Actions.TryGetValue(header->SpellId, out action)))
+            var table = this.sheet.Current;
+            if (me != null && casterEntityId == me.EntityId && header != null && this.AnyOn()
+                && (!table.Level100Only || me.Level == PositionalTable.Level)
+                && (table.Hits.TryGetValue(header->ActionId, out var hitValues)
+                    || table.Hits.TryGetValue(header->SpellId, out hitValues)))
             {
                 // Hit if any damage effect on any target carries a "hit" bonus value.
                 var result = PositionalResult.Miss;
@@ -125,13 +127,15 @@ public sealed unsafe class Positionals : IDisposable
                         if (e.Type != EffectDamage)
                             continue;
                         found = true;
-                        if (action.HitValues.Contains(e.Param2))
+                        if (hitValues.Contains(e.Param2))
                             result = PositionalResult.Hit;
+                        Services.Log.Info($"Damage Style positional: action {header->ActionId} (spell {header->SpellId}) level {me.Level} target {(uint)(ulong)targetEntityIds[t]} damage {e.Value + (e.Param3 << 16)} bonus {e.Param2}");
                     }
                 }
 
                 if (found)
                 {
+                    Services.Log.Info($"Damage Style positional: action {header->ActionId} -> {result}");
                     this.Record(header, effects, targetEntityIds, result);
                     this.tries++;
                     if (result == PositionalResult.Hit)

@@ -17,7 +17,7 @@ Dalamud plugins are third-party tools. Square Enix's FINAL FANTASY XIV User Agre
 Do not use Damage Style, or a modified version of it, to break the law, to harass other players, or to harm other people's computers or accounts.
 
 ## 5. Accuracy
-Labels, colors and "from <name>" texts come from the game's own data as it is shown on your screen. Positional results are worked out from numbers built into the plugin and can be wrong, above all after a patch that changes potencies. After a game patch, some parts may stop working or show the wrong thing until the plugin is updated.
+Labels, colors and "from <name>" texts come from the game's own data as it is shown on your screen. Positional results use DamageInfo's public positional table, which Damage Style does not control; they can be wrong, above all after a patch that changes potencies. After a game patch, some parts may stop working or show the wrong thing until the plugin is updated.
 
 ## 6. Availability and changes
 Updates are not guaranteed. Features may change or be removed at any time.
@@ -29,7 +29,7 @@ To the maximum extent allowed by law, the developer is not liable for any damage
 FINAL FANTASY is a registered trademark of Square Enix Holdings Co., Ltd. FINAL FANTASY XIV © SQUARE ENIX. Damage Style is not affiliated with or endorsed by Square Enix.
 
 ## 9. Privacy
-How data is handled is explained in the [Privacy Policy](privacy.md). In short: nothing is sent anywhere.
+How data is handled is explained in the [Privacy Policy](privacy.md). In short: nothing about you is sent anywhere; the only download is DamageInfo's public positional table.
 
 ## 10. Governing law
 These Terms are governed by the laws of Japan.
