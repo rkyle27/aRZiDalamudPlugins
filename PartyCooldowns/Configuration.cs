@@ -50,6 +50,10 @@ public sealed class Configuration : IPluginConfiguration
     public bool ShowOverlay { get; set; } = true;
     public bool Locked { get; set; }
     public bool TestParty { get; set; }
+
+    // (12/08) owner (ACT 1.0.1, same in Dalamud): "only show inside duty and another during combat"
+    public bool OnlyInDuty { get; set; }
+    public bool OnlyInCombat { get; set; }
     public int PosX { get; set; } = 100;
     public int PosY { get; set; } = 100;
 

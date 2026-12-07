@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
+using Dalamud.Game.ClientState.Conditions;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface.Windowing;
 
@@ -68,10 +69,29 @@ public sealed class OverlayWindow : Window
 
     public override bool DrawConditions()
     {
+        // (12/08) only inside duties / only during combat (both = only in combat inside a duty); the test party always shows.
+        if (this.HiddenByDutyOrCombat())
+            return false;
+
         this.icons = this.BuildLayout(out this.layoutSize);
 
         // locked and nothing to show: nothing on screen (the ACT overlay was 1 pixel then)
         return this.icons.Count > 0 || !this.config.Locked;
+    }
+
+    private bool HiddenByDutyOrCombat()
+    {
+        var c = this.config;
+        if (c.TestParty)
+            return false;
+        var inDuty = Services.Condition[ConditionFlag.BoundByDuty]
+                     || Services.Condition[ConditionFlag.BoundByDuty56]
+                     || Services.Condition[ConditionFlag.BoundByDuty95];
+        if (c.OnlyInDuty && !inDuty)
+            return true;
+        if (c.OnlyInCombat && !Services.Condition[ConditionFlag.InCombat])
+            return true;
+        return false;
     }
 
     public override void PreDraw()

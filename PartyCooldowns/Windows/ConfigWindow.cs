@@ -68,6 +68,11 @@ public sealed class ConfigWindow : Window
                 this.plugin.TestParty.Make();
         });
 
+        // (12/08) same two boxes as the ACT version 1.0.1
+        this.Check("Only show inside duties", c.OnlyInDuty, v => c.OnlyInDuty = v);
+        ImGui.SameLine(230);
+        this.Check("Only show during combat", c.OnlyInCombat, v => c.OnlyInCombat = v);
+
         if (ImGui.Button("Reset overlay position"))
             this.plugin.Overlay.ResetPosition();
         ImGui.SameLine();

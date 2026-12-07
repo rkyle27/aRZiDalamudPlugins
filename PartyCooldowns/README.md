@@ -39,6 +39,7 @@ The overlay appears on screen. While it is unlocked it has a yellow border. If y
 - **Show overlay** turns the overlay on or off.
 - **Lock overlay:** the overlay can't be moved and its border is hidden, but hovering still shows the tooltips. Locked with no party, nothing is shown.
 - **Show a test party** shows 8 fake members with cooldowns running, so you can set up the look. Untick it when done.
+- **Only show inside duties** / **Only show during combat:** hide the overlay outside duties, or out of combat. Both ticked = only in combat inside a duty. Cooldowns keep counting while it is hidden; the test party always shows.
 - **Reset overlay position** moves the overlay to the top-left of the screen.
 - **Open skill list** opens `PartyCooldowns_Skills.txt` in Notepad (see below).
 - **Background transparency** and **Icon transparency:** left = see-through, right = solid.
