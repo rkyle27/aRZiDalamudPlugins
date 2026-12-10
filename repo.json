@@ -3,7 +3,7 @@
     "Author": "aRZi",
     "Name": "Damage Style",
     "InternalName": "DamageStyle",
-    "AssemblyVersion": "0.3.4.0",
+    "AssemblyVersion": "0.3.5.0",
     "Punchline": "Critical / direct hit labels, positional hit checks and damage type colors for the game's flying damage numbers.",
     "Description": "Changes the game's own flying damage and healing numbers (fly text):\n- Adds a label under critical hits, direct hits and critical direct hits (texts and colors can be changed).\n- Colors damage by type: physical, magic or darkness, for damage you deal, take or your pet deals.\n- Can show who hit you, hide action names and hide the damage type icon.\n- Colors the target and focus target cast bars by damage type.\n\nOpen the settings with /dmgstyle. Not affiliated with or endorsed by Square Enix.\n- Positionals: see if your melee positionals hit (color, text, sound, hit rate after each fight).",
     "ApplicableVersion": "any",
@@ -20,10 +20,10 @@
     "DalamudApiLevel": 15,
     "IconUrl": "https://raw.githubusercontent.com/rkyle27/aRZiDalamudPlugins/main/DamageStyle/images/icon.png",
     "AcceptsFeedback": false,
-    "DownloadLinkInstall": "https://github.com/rkyle27/aRZiDalamudPlugins/releases/download/DamageStyle-v0.3.4/DamageStyle.zip",
-    "DownloadLinkUpdate": "https://github.com/rkyle27/aRZiDalamudPlugins/releases/download/DamageStyle-v0.3.4/DamageStyle.zip",
-    "DownloadLinkTesting": "https://github.com/rkyle27/aRZiDalamudPlugins/releases/download/DamageStyle-v0.3.4/DamageStyle.zip",
-    "LastUpdate": 1796890321
+    "DownloadLinkInstall": "https://github.com/rkyle27/aRZiDalamudPlugins/releases/download/DamageStyle-v0.3.5/DamageStyle.zip",
+    "DownloadLinkUpdate": "https://github.com/rkyle27/aRZiDalamudPlugins/releases/download/DamageStyle-v0.3.5/DamageStyle.zip",
+    "DownloadLinkTesting": "https://github.com/rkyle27/aRZiDalamudPlugins/releases/download/DamageStyle-v0.3.5/DamageStyle.zip",
+    "LastUpdate": 1796938607
   },
   {
     "Author": "aRZi",
