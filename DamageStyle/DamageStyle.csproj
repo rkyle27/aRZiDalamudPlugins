@@ -4,7 +4,7 @@
        The only package is Dalamud.NET.Sdk 15.0.0 (nuget.org, by goatcorp), the same one Pingway Boards uses.
        It brings DalamudPackager and DotNet.ReproducibleBuilds itself (see packages.lock.json). No other NuGet packages: -->
   <PropertyGroup>
-    <Version>0.3.3.0</Version>
+    <Version>0.3.4.0</Version>
     <AssemblyName>DamageStyle</AssemblyName>
     <RootNamespace>DamageStyle</RootNamespace>
     <Nullable>enable</Nullable>

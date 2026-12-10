@@ -155,7 +155,7 @@ public sealed class FlyTextStyler : IDisposable
                 AddLabel(parts, this.config.PositionalMissText);
 
             var level = HitLevel(kind);
-            var labelAdded = false; // (12/10) owner: label position option B needs to know a label was added
+            var labelAdded = false; // (12/10) owner: Push with spaces needs to know a label was added
             if (level > 0 && this.config.LabelsEnabled && this.LabelGroupOn(group) && this.LabelWhoOn(group, known, outgoing, incoming, fromPet, isHeal, fromMe, toMe))
             {
                 var label = level switch
@@ -167,7 +167,7 @@ public sealed class FlyTextStyler : IDisposable
                 if (parts.Count > 0 && !string.IsNullOrEmpty(label.Text))
                     parts.Add(new TextPayload(" "));
                 AddLabel(parts, label);
-                labelAdded = !string.IsNullOrEmpty(label.Text); // (12/10) owner: option B
+                labelAdded = !string.IsNullOrEmpty(label.Text); // (12/10) owner: Push with spaces
             }
 
             if (known && info.SourceId != 0)
@@ -197,11 +197,11 @@ public sealed class FlyTextStyler : IDisposable
 
                 text2 = new SeString(parts);
 
-                // (12/10) owner: label position option B ("B. Push with spaces"): spaces in front of the whole label line
-                // so its end lands near the end of the number.
-                if (labelAdded && this.config.LabelPositionMode == LabelPosition.PushWithSpaces)
+                // (12/10) owner: "Push with spaces": spaces in front of the whole label line so its end lands near the end
+                // of the number. (12/10) owner: any saved value other than Game default = Push with spaces (A removed).
+                if (labelAdded && this.config.LabelPositionMode != LabelPosition.GameDefault)
                 {
-                    var spaces = PushSpaces(NumberAsShown(val1, level), text2.TextValue);
+                    var spaces = PushSpaces(NumberAsShown(val1, level), text2.TextValue, level, this.config.LabelPushAmount);
                     if (spaces > 0)
                     {
                         parts.Insert(0, new TextPayload(new string(' ', spaces)));
@@ -220,17 +220,23 @@ public sealed class FlyTextStyler : IDisposable
         }
     }
 
-    // ---- (12/10) owner: label position option B ----
-    // B works only from the strings, so it does not depend on option A or on the game's fly text nodes.
-    // Width table: ESTIMATED widths in pixels at the game's normal fly text size (100% UI). They are not read from the
-    // game, so B can be a few pixels off (owner accepted this). B assumes the number and the label line start at the
-    // same left edge, and it can only push the line to the right: a label line wider than its number gets no spaces.
+    // ---- (12/10) owner: label position "Push with spaces" ----
+    // Works only from the strings (no game nodes). Width table: ESTIMATED widths in pixels at the game's normal fly
+    // text size (100% UI); they are not read from the game, so it can be a few pixels off (owner accepted this).
+    // It assumes the number and the label line start at the same left edge and can only push the line to the right.
     //   number line (big number font): digit 18, "!" 8, space / "," / "." 7
+    //   (12/10) owner: "Specially on crit and crit direct hi, the numbers are actually shown bigger than normal size"
+    //   -> crit and crit + direct hit numbers are counted CritNumberScale (1.5, estimate) times bigger.
     //   label line (small font): space 5; narrow ("!" "." "," "'" ":" ";" "|" "i" "l" "I" "j") 4; digit 9;
     //                            uppercase 11; lowercase 8; full-width (Japanese etc., code point >= U+3000) 16; other 8
+    //   (12/10) owner: "Double the spaces it uses" + "Go + slider" -> the space count is multiplied by the
+    //   "Push amount" slider (LabelPushAmount, default 2.0 = double).
+    //   (12/10) owner: "remove that rule" - the old "label wider than its number gets no spaces" rule is gone; a line
+    //   gets 0 only when it is still wider after the bigger crit sizes (spaces can't push a line to the left).
     private const float NumDigit = 18f;
     private const float NumBang = 8f;
     private const float NumOther = 7f;
+    private const float CritNumberScale = 1.5f;
     private const float LabelSpace = 5f;
     private const float LabelNarrow = 4f;
     private const float LabelDigit = 9f;
@@ -247,17 +253,19 @@ public sealed class FlyTextStyler : IDisposable
         _ => string.Empty,
     });
 
-    private static int PushSpaces(string number, string line)
+    private static int PushSpaces(string number, string line, int level, float amount)
     {
         var numberWidth = 0f;
         foreach (var ch in number)
             numberWidth += ch is >= '0' and <= '9' ? NumDigit : ch == '!' ? NumBang : NumOther;
+        if (level == 1 || level == 3)
+            numberWidth *= CritNumberScale; // (12/10) owner: crit / crit + direct hit numbers are shown bigger
 
         var lineWidth = 0f;
         foreach (var ch in line)
             lineWidth += LabelCharWidth(ch);
 
-        var spaces = (int)MathF.Round((numberWidth - lineWidth) / LabelSpace);
+        var spaces = (int)MathF.Round((numberWidth - lineWidth) / LabelSpace * amount); // (12/10) owner: x Push amount
         return spaces > 0 ? spaces : 0;
     }
 
