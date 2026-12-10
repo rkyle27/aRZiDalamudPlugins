@@ -82,35 +82,7 @@ public sealed class ConfigWindow : Window
         this.LabelRow("Direct hit", "dh", c.DirectHitLabel);
         this.LabelRow("Critical direct hit", "critdh", c.CritDirectHitLabel);
 
-        // (12/10) owner: "A& B as options so i can test which ever works" / "A didnt worked so remove that"
-        string[] positions = { "Game default", "Push with spaces" };
-        var pos = c.LabelPositionMode == LabelPosition.GameDefault ? 0 : 1;
-        ImGui.SetNextItemWidth(220);
-        if (ImGui.BeginCombo("Label position", positions[pos]))
-        {
-            for (var i = 0; i < positions.Length; i++)
-            {
-                if (ImGui.Selectable(positions[i], i == pos))
-                {
-                    c.LabelPositionMode = i == 0 ? LabelPosition.GameDefault : LabelPosition.PushWithSpaces;
-                    this.config.Save();
-                }
-            }
-
-            ImGui.EndCombo();
-        }
-
-        // (12/10) owner: "Go + slider" - how much Push with spaces pushes (2.0 = "Double the spaces it uses")
-        if (pos == 1)
-        {
-            var amount = c.LabelPushAmount;
-            ImGui.SetNextItemWidth(220);
-            if (ImGui.SliderFloat("Push amount", ref amount, 0.5f, 4f, "%.1fx"))
-            {
-                c.LabelPushAmount = amount;
-                this.config.Save();
-            }
-        }
+        // (12/11) owner: "bake this, no more options on damage style" - Label position / Push amount removed
 
         ImGui.Separator();
         ImGui.Text("Show labels on:");

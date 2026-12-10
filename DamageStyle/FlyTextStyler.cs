@@ -198,10 +198,10 @@ public sealed class FlyTextStyler : IDisposable
                 text2 = new SeString(parts);
 
                 // (12/10) owner: "Push with spaces": spaces in front of the whole label line so its end lands near the end
-                // of the number. (12/10) owner: any saved value other than Game default = Push with spaces (A removed).
-                if (labelAdded && this.config.LabelPositionMode != LabelPosition.GameDefault)
+                // of the number. (12/11) owner: "bake this, no more options" - always on, at 1.0x.
+                if (labelAdded)
                 {
-                    var spaces = PushSpaces(NumberAsShown(val1, level), text2.TextValue, level, this.config.LabelPushAmount);
+                    var spaces = PushSpaces(NumberAsShown(val1, level), text2.TextValue, level);
                     if (spaces > 0)
                     {
                         parts.Insert(0, new TextPayload(new string(' ', spaces)));
@@ -229,8 +229,8 @@ public sealed class FlyTextStyler : IDisposable
     //   -> crit and crit + direct hit numbers are counted CritNumberScale (1.5, estimate) times bigger.
     //   label line (small font): space 5; narrow ("!" "." "," "'" ":" ";" "|" "i" "l" "I" "j") 4; digit 9;
     //                            uppercase 11; lowercase 8; full-width (Japanese etc., code point >= U+3000) 16; other 8
-    //   (12/10) owner: "Double the spaces it uses" + "Go + slider" -> the space count is multiplied by the
-    //   "Push amount" slider (LabelPushAmount, default 2.0 = double).
+    //   (12/11) owner: "bake this, no more options" - baked at the owner's tested setting: Push amount 1.0x
+    //   (the 12/10 "Double the spaces" / slider are gone).
     //   (12/10) owner: "remove that rule" - the old "label wider than its number gets no spaces" rule is gone; a line
     //   gets 0 only when it is still wider after the bigger crit sizes (spaces can't push a line to the left).
     private const float NumDigit = 18f;
@@ -253,7 +253,7 @@ public sealed class FlyTextStyler : IDisposable
         _ => string.Empty,
     });
 
-    private static int PushSpaces(string number, string line, int level, float amount)
+    private static int PushSpaces(string number, string line, int level)
     {
         var numberWidth = 0f;
         foreach (var ch in number)
@@ -265,7 +265,7 @@ public sealed class FlyTextStyler : IDisposable
         foreach (var ch in line)
             lineWidth += LabelCharWidth(ch);
 
-        var spaces = (int)MathF.Round((numberWidth - lineWidth) / LabelSpace * amount); // (12/10) owner: x Push amount
+        var spaces = (int)MathF.Round((numberWidth - lineWidth) / LabelSpace); // (12/11) owner: baked at 1.0x
         return spaces > 0 ? spaces : 0;
     }
 

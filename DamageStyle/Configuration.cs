@@ -27,20 +27,6 @@ public sealed class HitLabel
     }
 }
 
-/// <summary>
-/// (12/10) owner: "A& B as options so i can test which ever works" - where the crit / direct hit label line sits.
-/// (12/10) owner: "A didnt worked so remove that" - A removed in v0.3.4. Push with spaces is now 1, so a saved A (1)
-/// becomes Push with spaces; any other saved value that is not Game default is treated as Push with spaces too.
-/// </summary>
-public enum LabelPosition
-{
-    /// <summary>The game's own place (as before v0.3.3).</summary>
-    GameDefault = 0,
-
-    /// <summary>Spaces are put in front of the label line when it is made (FlyTextStyler.cs).</summary>
-    PushWithSpaces = 1,
-}
-
 /// <summary>(12/06) All settings, saved by Dalamud.</summary>
 [Serializable]
 public sealed class Configuration : IPluginConfiguration
@@ -53,11 +39,8 @@ public sealed class Configuration : IPluginConfiguration
     public HitLabel DirectHitLabel { get; set; } = new("Direct Hit!", 0);
     public HitLabel CritDirectHitLabel { get; set; } = new("CRITICAL DIRECT HIT!!!", 0);
 
-    /// <summary>(12/10) owner: label line lined up with the end of the number; default Push with spaces (v0.3.4).</summary>
-    public LabelPosition LabelPositionMode { get; set; } = LabelPosition.PushWithSpaces;
-
-    /// <summary>(12/10) owner: "Go + slider" - how much Push with spaces pushes; 2.0 = "Double the spaces it uses".</summary>
-    public float LabelPushAmount { get; set; } = 2f;
+    // (12/11) owner: "bake this, no more options on damage style" - Label position / Push amount settings removed;
+    // labels are always pushed with spaces at 1.0x (FlyTextStyler.cs). Old saved values are ignored.
 
     /// <summary>Which kinds of numbers get a label.</summary>
     public bool LabelActions { get; set; } = true;
