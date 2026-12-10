@@ -39,6 +39,7 @@ Open the settings with **`/dmgstyle`** (or the cog next to Damage Style in `/xlp
 
   ![Picking a label color](docs/settings-labelcolor.png)
 
+- **Label position** lines the end of the label line up with the end of the number: **Game default** (where the game puts it), **A. Move the label line** (moved to the exact spot each frame) or **B. Push with spaces** (spaces put in front of it; can be a few pixels off, and can't move a label that is wider than its number).
 - **Show labels on** chooses which numbers get labels: action damage, DoTs and auto-attacks, healing, crafting and gathering.
 - **For numbers from** chooses whose numbers get labels: yours, others hitting you, your pet / summon.
 - The **Preview** buttons show a sample number with its label on your own character, so you can check your texts and colors without fighting.

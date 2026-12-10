@@ -155,6 +155,7 @@ public sealed class FlyTextStyler : IDisposable
                 AddLabel(parts, this.config.PositionalMissText);
 
             var level = HitLevel(kind);
+            var labelAdded = false; // (12/10) owner: label position option B needs to know a label was added
             if (level > 0 && this.config.LabelsEnabled && this.LabelGroupOn(group) && this.LabelWhoOn(group, known, outgoing, incoming, fromPet, isHeal, fromMe, toMe))
             {
                 var label = level switch
@@ -166,6 +167,7 @@ public sealed class FlyTextStyler : IDisposable
                 if (parts.Count > 0 && !string.IsNullOrEmpty(label.Text))
                     parts.Add(new TextPayload(" "));
                 AddLabel(parts, label);
+                labelAdded = !string.IsNullOrEmpty(label.Text); // (12/10) owner: option B
             }
 
             if (known && info.SourceId != 0)
@@ -194,6 +196,18 @@ public sealed class FlyTextStyler : IDisposable
                 }
 
                 text2 = new SeString(parts);
+
+                // (12/10) owner: label position option B ("B. Push with spaces"): spaces in front of the whole label line
+                // so its end lands near the end of the number.
+                if (labelAdded && this.config.LabelPositionMode == LabelPosition.PushWithSpaces)
+                {
+                    var spaces = PushSpaces(NumberAsShown(val1, level), text2.TextValue);
+                    if (spaces > 0)
+                    {
+                        parts.Insert(0, new TextPayload(new string(' ', spaces)));
+                        text2 = new SeString(parts);
+                    }
+                }
             }
 
             // ---- 4. damage type icon ----
@@ -204,6 +218,64 @@ public sealed class FlyTextStyler : IDisposable
         {
             Services.Log.Error(ex, "Damage Style: fly text error.");
         }
+    }
+
+    // ---- (12/10) owner: label position option B ----
+    // B works only from the strings, so it does not depend on option A or on the game's fly text nodes.
+    // Width table: ESTIMATED widths in pixels at the game's normal fly text size (100% UI). They are not read from the
+    // game, so B can be a few pixels off (owner accepted this). B assumes the number and the label line start at the
+    // same left edge, and it can only push the line to the right: a label line wider than its number gets no spaces.
+    //   number line (big number font): digit 18, "!" 8, space / "," / "." 7
+    //   label line (small font): space 5; narrow ("!" "." "," "'" ":" ";" "|" "i" "l" "I" "j") 4; digit 9;
+    //                            uppercase 11; lowercase 8; full-width (Japanese etc., code point >= U+3000) 16; other 8
+    private const float NumDigit = 18f;
+    private const float NumBang = 8f;
+    private const float NumOther = 7f;
+    private const float LabelSpace = 5f;
+    private const float LabelNarrow = 4f;
+    private const float LabelDigit = 9f;
+    private const float LabelUpper = 11f;
+    private const float LabelLower = 8f;
+    private const float LabelWide = 16f;
+    private const float LabelOther = 8f;
+
+    /// <summary>The number as the game shows it: "!" after a critical, "!!" after a critical direct hit.</summary>
+    private static string NumberAsShown(int value, int level) => value.ToString() + (level switch
+    {
+        1 => "!",
+        3 => "!!",
+        _ => string.Empty,
+    });
+
+    private static int PushSpaces(string number, string line)
+    {
+        var numberWidth = 0f;
+        foreach (var ch in number)
+            numberWidth += ch is >= '0' and <= '9' ? NumDigit : ch == '!' ? NumBang : NumOther;
+
+        var lineWidth = 0f;
+        foreach (var ch in line)
+            lineWidth += LabelCharWidth(ch);
+
+        var spaces = (int)MathF.Round((numberWidth - lineWidth) / LabelSpace);
+        return spaces > 0 ? spaces : 0;
+    }
+
+    private static float LabelCharWidth(char ch)
+    {
+        if (ch == ' ')
+            return LabelSpace;
+        if ("!.,':;|iljI".IndexOf(ch) >= 0)
+            return LabelNarrow;
+        if (ch is >= '0' and <= '9')
+            return LabelDigit;
+        if (ch >= '\u3000')
+            return LabelWide;
+        if (char.IsUpper(ch))
+            return LabelUpper;
+        if (char.IsLower(ch))
+            return LabelLower;
+        return LabelOther;
     }
 
     private bool LabelGroupOn(Group group) => group switch

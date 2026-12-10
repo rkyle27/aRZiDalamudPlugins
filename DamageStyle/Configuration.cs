@@ -27,6 +27,21 @@ public sealed class HitLabel
     }
 }
 
+/// <summary>
+/// (12/10) owner: "A& B as options so i can test which ever works" - where the crit / direct hit label line sits.
+/// </summary>
+public enum LabelPosition
+{
+    /// <summary>The game's own place (as before v0.3.3).</summary>
+    GameDefault,
+
+    /// <summary>A: the label line is moved each frame so its end lines up with the end of the number (LabelAligner.cs).</summary>
+    MoveLine,
+
+    /// <summary>B: spaces are put in front of the label line when it is made (FlyTextStyler.cs).</summary>
+    PushWithSpaces,
+}
+
 /// <summary>(12/06) All settings, saved by Dalamud.</summary>
 [Serializable]
 public sealed class Configuration : IPluginConfiguration
@@ -38,6 +53,9 @@ public sealed class Configuration : IPluginConfiguration
     public HitLabel CritLabel { get; set; } = new("Critical Hit!", 0);
     public HitLabel DirectHitLabel { get; set; } = new("Direct Hit!", 0);
     public HitLabel CritDirectHitLabel { get; set; } = new("CRITICAL DIRECT HIT!!!", 0);
+
+    /// <summary>(12/10) owner: label line lined up with the end of the number; default A.</summary>
+    public LabelPosition LabelPositionMode { get; set; } = LabelPosition.MoveLine;
 
     /// <summary>Which kinds of numbers get a label.</summary>
     public bool LabelActions { get; set; } = true;

@@ -82,6 +82,24 @@ public sealed class ConfigWindow : Window
         this.LabelRow("Direct hit", "dh", c.DirectHitLabel);
         this.LabelRow("Critical direct hit", "critdh", c.CritDirectHitLabel);
 
+        // (12/10) owner: "A& B as options so i can test which ever works"
+        string[] positions = { "Game default", "A. Move the label line", "B. Push with spaces" };
+        var pos = (int)c.LabelPositionMode;
+        ImGui.SetNextItemWidth(220);
+        if (ImGui.BeginCombo("Label position", positions[Math.Clamp(pos, 0, positions.Length - 1)]))
+        {
+            for (var i = 0; i < positions.Length; i++)
+            {
+                if (ImGui.Selectable(positions[i], i == pos))
+                {
+                    c.LabelPositionMode = (LabelPosition)i;
+                    this.config.Save();
+                }
+            }
+
+            ImGui.EndCombo();
+        }
+
         ImGui.Separator();
         ImGui.Text("Show labels on:");
         this.Check("Action damage", c.LabelActions, v => c.LabelActions = v);

@@ -24,6 +24,7 @@ public sealed class Plugin : IDalamudPlugin
     public Positionals Positionals { get; }
     public FlyTextStyler Styler { get; }
     public CastBars CastBars { get; }
+    public LabelAligner LabelAligner { get; } // (12/10) owner: label position option A
 
     private readonly WindowSystem windowSystem = new("DamageStyle");
     private readonly ConfigWindow configWindow;
@@ -37,6 +38,7 @@ public sealed class Plugin : IDalamudPlugin
         this.Positionals = new Positionals(this.Configuration);
         this.Styler = new FlyTextStyler(this.Configuration, this.HitLog, this.Positionals);
         this.CastBars = new CastBars(this.Configuration);
+        this.LabelAligner = new LabelAligner(this.Configuration); // (12/10) owner: label position option A
 
         this.configWindow = new ConfigWindow(this);
         this.windowSystem.AddWindow(this.configWindow);
@@ -59,6 +61,7 @@ public sealed class Plugin : IDalamudPlugin
         Services.CommandManager.RemoveHandler(CommandName);
         this.windowSystem.RemoveAllWindows();
 
+        this.LabelAligner.Dispose(); // (12/10) owner: label position option A
         this.CastBars.Dispose();
         this.Styler.Dispose();
         this.Positionals.Dispose();
