@@ -1,11 +1,37 @@
 [
   {
     "Author": "aRZi",
-    "Name": "Raiding Tools",
-    "InternalName": "RaidingTools",
-    "AssemblyVersion": "1.0.0.0",
-    "Punchline": "Your party's important cooldowns in an overlay, and critical / direct hit labels on the game's flying damage numbers.",
-    "Description": "Two tools in one plugin, each on its own settings page.\n\nParty Cooldowns: an overlay with one row per party member: the job icon, then that member's important cooldowns.\n- Tank mitigation, party mitigation, healer cooldowns, party buffs, personal shields and utility (Second Wind, Bloodbath, True North and more).\n- A used skill turns grey with a clockwise sweep and the seconds left, like in game. Skills with charges show how many are ready.\n- Summon Seraph shows Consolation (with its charges) while Seraph is out; Temperance shows Divine Caress and Neutral Sect shows Sun Sign while they can be used.\n- Reads the party, its order, jobs and levels from the game. Skills above the (synced) level are hidden.\n- Order like the party list, or by role and job. Lock, transparency, icon size and spacing, keyboard shortcuts. The skill list is a text file you can edit.\n\nHit Labels: a label under critical hits, direct hits and critical direct hits (texts and colors can be changed).\n\nOpen the settings with /raidingtools. Not affiliated with or endorsed by Square Enix.",
+    "Name": "Damage Style",
+    "InternalName": "DamageStyle",
+    "AssemblyVersion": "0.3.5.0",
+    "Punchline": "Critical / direct hit labels, positional hit checks and damage type colors for the game's flying damage numbers.",
+    "Description": "Changes the game's own flying damage and healing numbers (fly text):\n- Adds a label under critical hits, direct hits and critical direct hits (texts and colors can be changed).\n- Colors damage by type: physical, magic or darkness, for damage you deal, take or your pet deals.\n- Can show who hit you, hide action names and hide the damage type icon.\n- Colors the target and focus target cast bars by damage type.\n\nOpen the settings with /dmgstyle. Not affiliated with or endorsed by Square Enix.\n- Positionals: see if your melee positionals hit (color, text, sound, hit rate after each fight).",
+    "ApplicableVersion": "any",
+    "RepoUrl": "https://github.com/rkyle27/aRZiDalamudPlugins",
+    "Tags": [
+      "fly text",
+      "flytext",
+      "damage",
+      "critical",
+      "direct hit",
+      "color",
+      "positional"
+    ],
+    "DalamudApiLevel": 15,
+    "IconUrl": "https://raw.githubusercontent.com/rkyle27/aRZiDalamudPlugins/main/DamageStyle/images/icon.png",
+    "AcceptsFeedback": false,
+    "DownloadLinkInstall": "https://github.com/rkyle27/aRZiDalamudPlugins/releases/download/DamageStyle-v0.3.5/DamageStyle.zip",
+    "DownloadLinkUpdate": "https://github.com/rkyle27/aRZiDalamudPlugins/releases/download/DamageStyle-v0.3.5/DamageStyle.zip",
+    "DownloadLinkTesting": "https://github.com/rkyle27/aRZiDalamudPlugins/releases/download/DamageStyle-v0.3.5/DamageStyle.zip",
+    "LastUpdate": 1796938607
+  },
+  {
+    "Author": "aRZi",
+    "Name": "Party Cooldowns",
+    "InternalName": "PartyCooldowns",
+    "AssemblyVersion": "0.1.2.0",
+    "Punchline": "See your party's important cooldowns: job icons, then each member's mitigation, heals and party buffs with a cooldown sweep.",
+    "Description": "An overlay with one row per party member: the job icon, then that member's important cooldowns.\n- Tank mitigation, party mitigation (Feint, Addle, Reprisal, Mantra and more), healer cooldowns, party buffs, personal shields and utility.\n- A used skill turns grey with a clockwise sweep and the seconds left, like in game. Skills with charges show how many are ready.\n- Reads the party, its order, jobs and levels from the game. Skills above the (synced) level are hidden.\n- Hover an icon for the skill name, who and time left.\n- Order like the party list, or by role and job. Lock, transparency, icon size and spacing, keyboard shortcuts.\n- The skill list is a text file you can edit.\n\nOpen the settings with /partycd. Not affiliated with or endorsed by Square Enix.",
     "ApplicableVersion": "any",
     "RepoUrl": "https://github.com/rkyle27/aRZiDalamudPlugins",
     "Tags": [
@@ -15,16 +41,14 @@
       "mitigation",
       "raid",
       "overlay",
-      "fly text",
-      "critical",
-      "direct hit"
+      "buffs"
     ],
     "DalamudApiLevel": 15,
-    "IconUrl": "https://raw.githubusercontent.com/rkyle27/aRZiDalamudPlugins/main/RaidingTools/images/icon.png",
+    "IconUrl": "https://raw.githubusercontent.com/rkyle27/aRZiDalamudPlugins/main/PartyCooldowns/images/icon.png",
     "AcceptsFeedback": false,
-    "DownloadLinkInstall": "https://github.com/rkyle27/aRZiDalamudPlugins/releases/download/RaidingTools-v1.0.0/RaidingTools.zip",
-    "DownloadLinkUpdate": "https://github.com/rkyle27/aRZiDalamudPlugins/releases/download/RaidingTools-v1.0.0/RaidingTools.zip",
-    "DownloadLinkTesting": "https://github.com/rkyle27/aRZiDalamudPlugins/releases/download/RaidingTools-v1.0.0/RaidingTools.zip",
-    "LastUpdate": 0
+    "DownloadLinkInstall": "https://github.com/rkyle27/aRZiDalamudPlugins/releases/download/PartyCooldowns-v0.1.2/PartyCooldowns.zip",
+    "DownloadLinkUpdate": "https://github.com/rkyle27/aRZiDalamudPlugins/releases/download/PartyCooldowns-v0.1.2/PartyCooldowns.zip",
+    "DownloadLinkTesting": "https://github.com/rkyle27/aRZiDalamudPlugins/releases/download/PartyCooldowns-v0.1.2/PartyCooldowns.zip",
+    "LastUpdate": 1796684428
   }
 ]
