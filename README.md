@@ -4,8 +4,9 @@ Plugins for [Dalamud](https://github.com/goatcorp/Dalamud) (XIVLauncher) for Fin
 
 | | Plugin | What it does |
 |---|---|---|
-| <img src="DamageStyle/images/icon.png" width="64"> | [Damage Style](DamageStyle) | Critical / direct hit labels, positional hit checks, damage type colors and "from <name>" for the game's flying damage numbers. |
-| <img src="PartyCooldowns/images/icon.png" width="64"> | [Party Cooldowns](PartyCooldowns) | An overlay with your party's job icons and their important cooldowns (party buffs, mitigation, healer cooldowns and more). |
+| <img src="RaidingTools/images/icon.png" width="64"> | [Raiding Tools](RaidingTools) | Party Cooldowns (an overlay with your party's job icons and their important cooldowns) and Hit Labels (critical / direct hit labels on the game's flying damage numbers), each on its own settings page. |
+
+Raiding Tools replaces the earlier Damage Style and Party Cooldowns plugins. On its first start it copies your Party Cooldowns settings and your Damage Style hit label settings.
 
 ## Install
 
@@ -15,9 +16,9 @@ Plugins for [Dalamud](https://github.com/goatcorp/Dalamud) (XIVLauncher) for Fin
    ```
    https://raw.githubusercontent.com/rkyle27/aRZiDalamudPlugins/main/repo.json
    ```
-3. Type `/xlplugins`, search for **Damage Style** or **Party Cooldowns**, and install.
+3. Type `/xlplugins`, search for **Raiding Tools**, and install.
 
-Each plugin's page explains its settings and has its own Privacy Policy and Terms of Use.
+The plugin's page explains its settings and has its own Privacy Policy and Terms of Use.
 
 ## License
 [AGPL-3.0](LICENSE). Author: aRZi. [Security policy](SECURITY.md).

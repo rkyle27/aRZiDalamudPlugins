@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project Sdk="Dalamud.NET.Sdk/15.0.0">
+  <!-- (12/17) owner: "Raiding Tools" = Party Cooldowns + Damage Style's hit labels in one plugin (both old plugins removed).
+       The only package is Dalamud.NET.Sdk 15.0.0 (nuget.org, by goatcorp), the same one both old plugins used.
+       It brings DalamudPackager and DotNet.ReproducibleBuilds itself (see packages.lock.json). No other NuGet packages. -->
+  <PropertyGroup>
+    <!-- (12/17) owner: "Remember to add version ok? 1.0.0" -->
+    <Version>1.0.0.0</Version>
+    <AssemblyName>RaidingTools</AssemblyName>
+    <RootNamespace>RaidingTools</RootNamespace>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- The plugin manifest is RaidingTools.json next to this file (DalamudPackager reads <AssemblyName>.json first) -->
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Plugin installer icon: DalamudPackager puts images\icon.png next to latest.zip.
+         (12/17) owner: the Party Cooldowns icon. -->
+    <Content Include="images\icon.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- (12/06) owner chose: the default skill list is inside the dll; it is copied to the plugin config folder
+         the first time (so the zip needs no extra file). The copy in the config folder is the one that is read. -->
+    <EmbeddedResource Include="RaidingTools_Skills.txt" LogicalName="RaidingTools.RaidingTools_Skills.txt" />
+  </ItemGroup>
+</Project>

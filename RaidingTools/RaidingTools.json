@@ -1,0 +1,22 @@
+{
+  "Author": "aRZi",
+  "Name": "Raiding Tools",
+  "Punchline": "Your party's important cooldowns in an overlay, and critical / direct hit labels on the game's flying damage numbers.",
+  "Description": "Two tools in one plugin, each on its own settings page.\n\nParty Cooldowns: an overlay with one row per party member: the job icon, then that member's important cooldowns.\n- Tank mitigation, party mitigation, healer cooldowns, party buffs, personal shields and utility (Second Wind, Bloodbath, True North and more).\n- A used skill turns grey with a clockwise sweep and the seconds left, like in game. Skills with charges show how many are ready.\n- Summon Seraph shows Consolation (with its charges) while Seraph is out; Temperance shows Divine Caress and Neutral Sect shows Sun Sign while they can be used.\n- Reads the party, its order, jobs and levels from the game. Skills above the (synced) level are hidden.\n- Order like the party list, or by role and job. Lock, transparency, icon size and spacing, keyboard shortcuts. The skill list is a text file you can edit.\n\nHit Labels: a label under critical hits, direct hits and critical direct hits (texts and colors can be changed).\n\nOpen the settings with /raidingtools. Not affiliated with or endorsed by Square Enix.",
+  "RepoUrl": "https://github.com/rkyle27/aRZiDalamudPlugins",
+  "Tags": [
+    "party",
+    "cooldown",
+    "cooldowns",
+    "mitigation",
+    "raid",
+    "overlay",
+    "fly text",
+    "critical",
+    "direct hit"
+  ],
+  "ApplicableVersion": "any",
+  "DalamudApiLevel": 15,
+  "AcceptsFeedback": false,
+  "IconUrl": "https://raw.githubusercontent.com/rkyle27/aRZiDalamudPlugins/main/RaidingTools/images/icon.png"
+}
