@@ -1,0 +1,136 @@
+using Dalamud.Game.Command;
+using Dalamud.Interface.Windowing;
+using Dalamud.Plugin;
+using Dalamud.Plugin.Services;
+using RaidingTools.Windows;
+
+namespace RaidingTools;
+
+/// <summary>
+/// (12/06) owner: Dalamud port of the ACT plugin "Party Cooldowns": same features, inside the game.
+/// Icons come from the game's own files and the party from the game, so there is no network code at all.
+/// The skill list is RaidingTools_Skills.txt in the plugin config folder (same format as the ACT version),
+/// editable, and reloads when it is saved.
+/// (12/17) owner: "i want both party cooldowns and damage style (hit labels only, damage info things removed) in one
+/// plugins, remove both and a new plugin using party cooldown icon, name "Raiding Tools" party cooldown and hit labels
+/// on different pages." -> one settings window with two pages, opened with /raidingtools. No network requests at all.
+/// </summary>
+public sealed class Plugin : IDalamudPlugin
+{
+    private const string CommandName = "/raidingtools";   // (12/17) owner: one plugin, one command
+
+    private readonly WindowSystem windowSystem = new("RaidingTools");
+    private readonly ConfigWindow configWindow;
+
+    public Plugin(IDalamudPluginInterface pluginInterface)
+    {
+        Services.Initialize(pluginInterface);
+
+        // (12/17) owner (2A): first load = copy the settings of the old Party Cooldowns and Damage Style plugins.
+        var loaded = Services.PluginInterface.GetPluginConfig() as Configuration;
+        var firstLoad = loaded == null;
+        if (loaded == null)
+        {
+            loaded = new Configuration();
+            SettingsImport.Run(loaded);
+        }
+
+        this.Configuration = loaded;
+        this.Configuration.Normalize();
+        if (firstLoad)
+            this.Configuration.Save();
+
+        this.Skills = new SkillList();
+        this.Party = new Party();
+        this.Icons = new Icons();
+        this.TestParty = new TestParty();
+        this.Swaps = new Swaps(this);   // (12/17) owner: icon swaps
+        this.Cooldowns = new Cooldowns(this);
+
+        // (12/17) owner: hit labels (from Damage Style)
+        this.HitLog = new HitLog();
+        this.Styler = new FlyTextStyler(this.Configuration, this.HitLog);
+
+        this.Overlay = new OverlayWindow(this);
+        this.configWindow = new ConfigWindow(this);
+        this.windowSystem.AddWindow(this.Overlay);
+        this.windowSystem.AddWindow(this.configWindow);
+
+        Services.CommandManager.AddHandler(CommandName, new CommandInfo(this.OnCommand)
+        {
+            HelpMessage = "Open the Raiding Tools settings.",
+        });
+
+        Services.Framework.Update += this.OnFrameworkUpdate;
+        Services.PluginInterface.UiBuilder.Draw += this.OnDraw;
+        Services.PluginInterface.UiBuilder.OpenConfigUi += this.OpenConfigUi;
+        Services.PluginInterface.UiBuilder.OpenMainUi += this.OpenConfigUi;
+    }
+
+    public Configuration Configuration { get; }
+
+    public SkillList Skills { get; }
+
+    public Party Party { get; }
+
+    public Icons Icons { get; }
+
+    public TestParty TestParty { get; }
+
+    public Cooldowns Cooldowns { get; }
+
+    public Swaps Swaps { get; }
+
+    public HitLog HitLog { get; }
+
+    public FlyTextStyler Styler { get; }
+
+    public OverlayWindow Overlay { get; }
+
+    public void Dispose()
+    {
+        Services.Framework.Update -= this.OnFrameworkUpdate;
+        Services.PluginInterface.UiBuilder.Draw -= this.OnDraw;
+        Services.PluginInterface.UiBuilder.OpenConfigUi -= this.OpenConfigUi;
+        Services.PluginInterface.UiBuilder.OpenMainUi -= this.OpenConfigUi;
+        Services.CommandManager.RemoveHandler(CommandName);
+        this.windowSystem.RemoveAllWindows();
+
+        this.Cooldowns.Dispose();
+        this.Icons.Dispose();
+        this.Styler.Dispose();
+        this.HitLog.Dispose();
+    }
+
+    private void OnFrameworkUpdate(IFramework framework)
+    {
+        this.Party.Refresh();
+        this.Skills.CheckForChanges();
+    }
+
+    private void OnDraw()
+    {
+        var c = this.Configuration;
+        if (!this.configWindow.Listening)
+        {
+            if (Shortcuts.Pressed(c.ShortcutShow))
+            {
+                c.ShowOverlay = !c.ShowOverlay;
+                c.Save();
+            }
+
+            if (Shortcuts.Pressed(c.ShortcutLock))
+            {
+                c.Locked = !c.Locked;
+                c.Save();
+            }
+        }
+
+        this.Overlay.IsOpen = c.ShowOverlay;
+        this.windowSystem.Draw();
+    }
+
+    private void OnCommand(string command, string args) => this.OpenConfigUi();
+
+    private void OpenConfigUi() => this.configWindow.IsOpen = true;
+}

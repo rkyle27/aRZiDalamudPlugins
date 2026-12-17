@@ -1,0 +1,489 @@
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using Dalamud.Bindings.ImGui;
+using Dalamud.Game.Gui.FlyText;
+using Dalamud.Game.Text.SeStringHandling;
+using Dalamud.Interface.Windowing;
+using Lumina.Excel.Sheets;
+
+namespace RaidingTools.Windows;
+
+/// <summary>
+/// (12/06) The settings window (was /partycd, now /raidingtools). Same settings as the ACT version's tab, minus the icon download buttons
+/// (icons come from the game) and minus "Only show while FFXIV is the active window" (drawn inside the game).
+/// Every change is saved right away.
+/// (12/17) owner: "party cooldown and hit labels on different pages" - one Raiding Tools window (/raidingtools) with two
+/// tabs: "Party Cooldowns" (the whole Party Cooldowns window, unchanged) and "Hit Labels" (Damage Style's hit label tab).
+/// </summary>
+public sealed class ConfigWindow : Window
+{
+    private static readonly string[] CategoryText =
+    {
+        "Tank mitigation", "Party mitigation", "Healer cooldowns", "Party buffs", "Personal shields / mits",
+        "Utility (Arm's Length, Surecast, Swiftcast, Second Wind, Bloodbath, True North)",   // (12/17) owner: new utility skills
+    };
+
+    private readonly Plugin plugin;
+    private readonly Configuration config;
+    private int selectedRole;
+    private int selectedJob = -1;
+    private int listening;   // 0 = none, 1 = show / hide box, 2 = lock / unlock box
+    private List<(ushort Row, Vector4 Color)>? uiColors;   // (12/17) owner: hit labels' color picker
+
+    public ConfigWindow(Plugin plugin)
+        : base("Raiding Tools###RaidingToolsSettings")
+    {
+        this.plugin = plugin;
+        this.config = plugin.Configuration;
+        this.SizeConstraints = new WindowSizeConstraints
+        {
+            MinimumSize = new Vector2(480, 400),
+            MaximumSize = new Vector2(1400, 1600),
+        };
+        this.Size = new Vector2(620, 720);
+        this.SizeCondition = ImGuiCond.FirstUseEver;
+    }
+
+    /// <summary>True while a shortcut box waits for keys (the shortcuts themselves are paused then).</summary>
+    public bool Listening => this.listening != 0 && this.IsOpen;
+
+    public override void OnClose()
+    {
+        this.listening = 0;
+        this.RespectCloseHotkey = true;
+    }
+
+    public override void Draw()
+    {
+        // (12/17) owner: two pages
+        if (ImGui.BeginTabBar("##rt-tabs"))
+        {
+            if (ImGui.BeginTabItem("Party Cooldowns"))
+            {
+                this.DrawPartyCooldowns();
+                ImGui.EndTabItem();
+            }
+
+            if (ImGui.BeginTabItem("Hit Labels"))
+            {
+                this.DrawLabels();
+                ImGui.EndTabItem();
+            }
+
+            ImGui.EndTabBar();
+        }
+    }
+
+    // ------------------------------------------------------------------
+    //  Page 1: Party Cooldowns (the Party Cooldowns settings window, unchanged)
+    // ------------------------------------------------------------------
+    private void DrawPartyCooldowns()
+    {
+        var c = this.config;
+        ImGui.TextWrapped("Party Cooldowns - icons with cooldown sweep for every party member");
+        ImGui.TextDisabled("Party members shown: " + this.plugin.Overlay.BuildRowsMembers().Count +
+                           (this.plugin.Cooldowns.Active ? string.Empty : "   |   skill use detection is off (the game may have changed)"));
+        ImGui.TextDisabled("Skill list: " + this.plugin.Skills.FilePath);
+        ImGui.TextDisabled("   (" + this.plugin.Skills.Message + ")");
+        ImGui.Separator();
+
+        // ---- overlay ----
+        this.Check("Show overlay", c.ShowOverlay, v => c.ShowOverlay = v);
+        ImGui.SameLine(160);
+        this.Check("Lock overlay (can't be moved; hover still works)", c.Locked, v => c.Locked = v);
+        this.Check("Show a test party (to set up the look)", c.TestParty, v =>
+        {
+            c.TestParty = v;
+            if (v)
+                this.plugin.TestParty.Make();
+        });
+
+        // (12/08) same two boxes as the ACT version 1.0.1
+        this.Check("Only show inside duties", c.OnlyInDuty, v => c.OnlyInDuty = v);
+        ImGui.SameLine(230);
+        this.Check("Only show during combat", c.OnlyInCombat, v => c.OnlyInCombat = v);
+
+        if (ImGui.Button("Reset overlay position"))
+            this.plugin.Overlay.ResetPosition();
+        ImGui.SameLine();
+        if (ImGui.Button("Open skill list"))
+            this.plugin.Skills.OpenInEditor();
+        ImGui.Separator();
+
+        // ---- look ----
+        this.Slider("Background transparency", c.BgOpacity, 0, 100, v => c.BgOpacity = v);
+        this.Slider("Icon transparency", c.IconOpacity, 10, 100, v => c.IconOpacity = v);
+        ImGui.TextDisabled("(left = see-through, right = solid)");
+        this.Number("Icon size", c.IconSize, 16, 96, v => c.IconSize = v);
+        this.Number("Icon spacing", c.Spacing, 0, 40, v => c.Spacing = v);
+        this.Number("Row spacing", c.RowSpacing, 0, 40, v => c.RowSpacing = v);
+        ImGui.Separator();
+
+        // ---- groups ----
+        ImGui.Text("Show these:");
+        for (var i = 0; i < SkillList.Categories.Length; i++)
+        {
+            var cat = SkillList.Categories[i];
+            if (i % 3 != 0)
+                ImGui.SameLine(10 + ((i % 3) * 200));
+            this.Check(CategoryText[i] + "##cat" + cat, c.CategoryOn(cat), v => c.SetCategory(cat, v));
+        }
+
+        ImGui.Separator();
+
+        // ---- order ----
+        ImGui.Text("Order of party members:");
+        if (ImGui.RadioButton("Same as the party list", !c.OrderByRole))
+        {
+            c.OrderByRole = false;
+            c.Save();
+        }
+
+        ImGui.SameLine();
+        if (ImGui.RadioButton("By role, then job (set below)", c.OrderByRole))
+        {
+            c.OrderByRole = true;
+            c.Save();
+        }
+
+        this.Check("Always put me at the top", c.MeFirst, v => c.MeFirst = v);
+        this.DrawOrderLists();
+        ImGui.Separator();
+
+        // ---- shortcuts ----
+        ImGui.Text("Keyboard shortcuts (click the box, press the keys; Delete clears):");
+        this.ShortcutBox("Show / hide overlay", 1, c.ShortcutShow);
+        this.ShortcutBox("Lock / unlock overlay", 2, c.ShortcutLock);
+        ImGui.TextDisabled("Shortcuts work while the game window is the active window.");
+        ImGui.Separator();
+
+        ImGui.TextWrapped("Hover an icon to see its name and time left. Unlocked: drag the overlay with the left mouse button.");
+    }
+
+    // ------------------------------------------------------------------
+    //  Page 2: Hit Labels (Damage Style's "Hit labels" tab, (12/17) owner: hit labels only)
+    // ------------------------------------------------------------------
+    private void DrawLabels()
+    {
+        var c = this.config;
+        this.Check("Show a label under critical and direct hits", c.LabelsEnabled, v => c.LabelsEnabled = v);
+        ImGui.Spacing();
+
+        this.LabelRow("Critical hit", "crit", c.CritLabel);
+        this.LabelRow("Direct hit", "dh", c.DirectHitLabel);
+        this.LabelRow("Critical direct hit", "critdh", c.CritDirectHitLabel);
+
+        // (12/11) owner: "bake this, no more options on damage style" - Label position / Push amount removed
+
+        ImGui.Separator();
+        ImGui.Text("Show labels on:");
+        this.Check("Action damage", c.LabelActions, v => c.LabelActions = v);
+        ImGui.SameLine(220);
+        this.Check("DoTs and auto-attacks", c.LabelDotsAndAutos, v => c.LabelDotsAndAutos = v);
+        this.Check("Healing", c.LabelHealing, v => c.LabelHealing = v);
+        ImGui.SameLine(220);
+        this.Check("Crafting and gathering", c.LabelCraftingGathering, v => c.LabelCraftingGathering = v);
+
+        ImGui.Text("For numbers from:");
+        this.Check("Me", c.LabelOutgoing, v => c.LabelOutgoing = v);
+        ImGui.SameLine(220);
+        this.Check("Others hitting me", c.LabelIncoming, v => c.LabelIncoming = v);
+        this.Check("My pet / summon", c.LabelPet, v => c.LabelPet = v);
+        this.HookNote();
+
+        ImGui.Separator();
+        ImGui.Text("Preview on your character:");
+        if (Services.ObjectTable.LocalPlayer == null)
+        {
+            ImGui.TextDisabled("(log in to a character to use the preview)");
+            return;
+        }
+
+        if (ImGui.Button("Critical##pv1"))
+            Preview(FlyTextKind.DamageCrit, 3333);
+        ImGui.SameLine();
+        if (ImGui.Button("Direct hit##pv2"))
+            Preview(FlyTextKind.DamageDh, 3333);
+        ImGui.SameLine();
+        if (ImGui.Button("Critical direct hit##pv3"))
+            Preview(FlyTextKind.DamageCritDh, 3333);
+        ImGui.SameLine();
+        if (ImGui.Button("Critical heal##pv4"))
+            Preview(FlyTextKind.HealingCrit, 3333);
+    }
+
+    private static void Preview(FlyTextKind kind, uint value)
+    {
+        if (Services.ObjectTable.LocalPlayer == null)
+            return;
+        var heal = kind == FlyTextKind.HealingCrit;
+        Services.FlyTextGui.AddFlyText(kind, 1, value, 0, new SeString(), new SeString(), heal ? 0xFF00FF00u : 0xFF00008Au, 0, heal ? 0u : 60011u);
+    }
+
+    private void LabelRow(string title, string id, HitLabel label)
+    {
+        ImGui.Text(title);
+        ImGui.SetNextItemWidth(220);
+        var text = label.Text;
+        if (ImGui.InputText($"##text-{id}", ref text, 60))
+            label.Text = text;
+        if (ImGui.IsItemDeactivatedAfterEdit())
+            this.config.Save();
+
+        ImGui.SameLine();
+        var own = label.OwnColor;
+        if (ImGui.Checkbox($"Own color##own-{id}", ref own))
+        {
+            label.OwnColor = own;
+            this.config.Save();
+        }
+
+        if (label.OwnColor)
+        {
+            ImGui.SameLine();
+            var current = this.UiColor(label.ColorRow);
+            if (ImGui.ColorButton($"##cur-{id}", current, ImGuiColorEditFlags.NoTooltip, new Vector2(20, 20)))
+                ImGui.OpenPopup($"pick-{id}");
+            ImGui.SameLine();
+            ImGui.TextDisabled(label.ColorRow == 0 ? "(click to pick)" : $"#{label.ColorRow}");
+
+            if (ImGui.BeginPopup($"pick-{id}"))
+            {
+                ImGui.Text("Pick a color (the game's own text colors):");
+                var i = 0;
+                foreach (var (row, col) in this.UiColors())
+                {
+                    if (i++ % 16 != 0)
+                        ImGui.SameLine();
+                    if (ImGui.ColorButton($"##c{id}{row}", col, ImGuiColorEditFlags.None, new Vector2(18, 18)))
+                    {
+                        label.ColorRow = row;
+                        this.config.Save();
+                        ImGui.CloseCurrentPopup();
+                    }
+                }
+
+                ImGui.EndPopup();
+            }
+        }
+    }
+
+    private List<(ushort Row, Vector4 Color)> UiColors()
+    {
+        if (this.uiColors != null)
+            return this.uiColors;
+
+        var list = new List<(ushort, Vector4)>();
+        var seen = new HashSet<uint>();
+        foreach (var row in Services.DataManager.GetExcelSheet<UIColor>())
+        {
+            var rgba = row.Dark;
+            if (row.RowId == 0 || row.RowId > ushort.MaxValue || (rgba & 0xFF) == 0 || !seen.Add(rgba))
+                continue;
+            list.Add(((ushort)row.RowId, ToVector(rgba)));
+        }
+
+        this.uiColors = list;
+        return list;
+    }
+
+    private Vector4 UiColor(ushort row)
+    {
+        if (row == 0)
+            return new Vector4(1, 1, 1, 1);
+        var sheet = Services.DataManager.GetExcelSheet<UIColor>();
+        return sheet.TryGetRow(row, out var r) ? ToVector(r.Dark) : new Vector4(1, 1, 1, 1);
+    }
+
+    private static Vector4 ToVector(uint rgba) => new(
+        ((rgba >> 24) & 0xFF) / 255f,
+        ((rgba >> 16) & 0xFF) / 255f,
+        ((rgba >> 8) & 0xFF) / 255f,
+        1f);
+
+    private void HookNote()
+    {
+        if (this.plugin.HitLog.Active)
+            return;
+        ImGui.Spacing();
+        // (12/17) owner: DamageInfo options removed - only the "For numbers from" boxes need this now
+        ImGui.TextColored(new Vector4(1f, 0.6f, 0.3f, 1f), "Who-hit-whom detection is off (the game may have changed). Labels then only show when all three \"For numbers from\" boxes are ticked.");
+    }
+
+    // ------------------------------------------------------------------
+    //  Role order / job order inside the selected role (Up / Down), as the ACT version
+    // ------------------------------------------------------------------
+    private void DrawOrderLists()
+    {
+        var c = this.config;
+        var listSize = new Vector2(120, 110);
+        this.selectedRole = Math.Clamp(this.selectedRole, 0, c.RoleOrder.Count - 1);
+
+        ImGui.BeginGroup();
+        ImGui.Text("Role order:");
+        if (ImGui.BeginListBox("##roles", listSize))
+        {
+            for (var i = 0; i < c.RoleOrder.Count; i++)
+            {
+                if (ImGui.Selectable(c.RoleOrder[i] + "##role" + i, i == this.selectedRole))
+                {
+                    this.selectedRole = i;
+                    this.selectedJob = -1;
+                }
+            }
+
+            ImGui.EndListBox();
+        }
+
+        ImGui.EndGroup();
+        ImGui.SameLine();
+        ImGui.BeginGroup();
+        ImGui.Dummy(new Vector2(1, ImGui.GetTextLineHeightWithSpacing()));
+        if (ImGui.Button("Up##role", new Vector2(60, 0)))
+            this.MoveRole(-1);
+        if (ImGui.Button("Down##role", new Vector2(60, 0)))
+            this.MoveRole(1);
+        ImGui.EndGroup();
+
+        ImGui.SameLine(0, 30);
+
+        var role = c.RoleOrder[this.selectedRole];
+        var jobs = new List<string>();
+        foreach (var j in c.JobOrder)
+        {
+            if (Jobs.RoleOfAbbr(j) == role)
+                jobs.Add(j);
+        }
+
+        ImGui.BeginGroup();
+        ImGui.Text("Job order inside the selected role:");
+        if (ImGui.BeginListBox("##jobs", listSize))
+        {
+            for (var i = 0; i < jobs.Count; i++)
+            {
+                if (ImGui.Selectable(jobs[i] + "##job" + i, i == this.selectedJob))
+                    this.selectedJob = i;
+            }
+
+            ImGui.EndListBox();
+        }
+
+        ImGui.EndGroup();
+        ImGui.SameLine();
+        ImGui.BeginGroup();
+        ImGui.Dummy(new Vector2(1, ImGui.GetTextLineHeightWithSpacing()));
+        if (ImGui.Button("Up##job", new Vector2(60, 0)))
+            this.MoveJob(jobs, -1);
+        if (ImGui.Button("Down##job", new Vector2(60, 0)))
+            this.MoveJob(jobs, 1);
+        ImGui.EndGroup();
+    }
+
+    private void MoveRole(int dir)
+    {
+        var c = this.config;
+        int i = this.selectedRole, j = i + dir;
+        if (i < 0 || j < 0 || j >= c.RoleOrder.Count)
+            return;
+        (c.RoleOrder[i], c.RoleOrder[j]) = (c.RoleOrder[j], c.RoleOrder[i]);
+        this.selectedRole = j;
+        this.selectedJob = -1;
+        c.Save();
+    }
+
+    private void MoveJob(List<string> jobs, int dir)
+    {
+        var c = this.config;
+        if (this.selectedJob < 0 || this.selectedJob >= jobs.Count)
+            return;
+        var job = jobs[this.selectedJob];
+        var pos = this.selectedJob + dir;
+        if (pos < 0 || pos >= jobs.Count)
+            return;
+        var other = jobs[pos];
+        int a = c.JobOrder.IndexOf(job), b = c.JobOrder.IndexOf(other);
+        if (a < 0 || b < 0)
+            return;
+        c.JobOrder[a] = other;
+        c.JobOrder[b] = job;
+        this.selectedJob = pos;
+        c.Save();
+    }
+
+    // ------------------------------------------------------------------
+    //  Shortcut boxes: click, then press the keys (Delete / Backspace / Escape clears), like the ACT version
+    // ------------------------------------------------------------------
+    private void ShortcutBox(string label, int id, KeyCombo combo)
+    {
+        ImGui.Text(label + ":");
+        ImGui.SameLine(180);
+        var waiting = this.listening == id;
+        var text = waiting ? "(press the keys...)" : combo.ToString();
+        if (ImGui.Button(text + "##hk" + id, new Vector2(200, 0)))
+        {
+            this.listening = waiting ? 0 : id;
+            this.RespectCloseHotkey = this.listening == 0;   // Escape clears the box instead of closing the window
+        }
+
+        if (!waiting)
+            return;
+
+        var key = Shortcuts.PressedKey();
+        if (key == ImGuiKey.None)
+            return;
+
+        if (key is ImGuiKey.Delete or ImGuiKey.Backspace or ImGuiKey.Escape)
+        {
+            combo.Key = ImGuiKey.None;
+            combo.Ctrl = combo.Alt = combo.Shift = false;
+        }
+        else
+        {
+            var io = ImGui.GetIO();
+            combo.Key = key;
+            combo.Ctrl = io.KeyCtrl;
+            combo.Alt = io.KeyAlt;
+            combo.Shift = io.KeyShift;
+        }
+
+        this.listening = 0;
+        this.RespectCloseHotkey = true;
+        this.config.Save();
+    }
+
+    // ------------------------------------------------------------------
+    //  helpers
+    // ------------------------------------------------------------------
+    private void Check(string label, bool value, Action<bool> set)
+    {
+        var v = value;
+        if (ImGui.Checkbox(label, ref v))
+        {
+            set(v);
+            this.config.Save();
+        }
+    }
+
+    private void Slider(string label, int value, int min, int max, Action<int> set)
+    {
+        var v = value;
+        ImGui.SetNextItemWidth(220);
+        if (ImGui.SliderInt(label, ref v, min, max))
+        {
+            set(Math.Clamp(v, min, max));
+            this.config.Save();
+        }
+    }
+
+    private void Number(string label, int value, int min, int max, Action<int> set)
+    {
+        var v = value;
+        ImGui.SetNextItemWidth(120);
+        if (ImGui.InputInt(label, ref v, 1, 5))
+        {
+            set(Math.Clamp(v, min, max));
+            this.config.Save();
+        }
+    }
+}
