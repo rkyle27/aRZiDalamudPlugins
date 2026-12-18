@@ -121,5 +121,19 @@ public sealed class ConfigWindow : Window
         }
 
         ImGui.TextWrapped("Open \"View sale history.\" on a retainer to save its sales. The window shows next to the Markets window.");
+
+        // (12/19) owner: radio buttons for where the window goes: right / left of the Markets window, or a remembered position.
+        ImGui.Spacing();
+        ImGui.TextUnformatted("Window position");
+        var placement = c.HistoryPlacement;
+        var placementChanged = false;
+        placementChanged |= ImGui.RadioButton("Right of the Markets window", ref placement, 0);
+        placementChanged |= ImGui.RadioButton("Left of the Markets window", ref placement, 1);
+        placementChanged |= ImGui.RadioButton("Saved position (drag the window; it opens there every time)", ref placement, 2);
+        if (placementChanged)
+        {
+            c.HistoryPlacement = placement;
+            c.Save();
+        }
     }
 }

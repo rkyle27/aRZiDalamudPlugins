@@ -54,10 +54,34 @@ public sealed class HistoryWindow : Window
             return;
         }
 
-        // (12/19) owner: hugging the Markets window's right side: X = addon X + its width (scaled), same Y.
         this.marketsPos = new Vector2(addon.X, addon.Y);
         this.marketsSize = new Vector2(addon.ScaledWidth, addon.ScaledHeight);
-        this.Position = ImGuiHelpers.MainViewport.Pos + new Vector2(this.marketsPos.X + this.marketsSize.X, this.marketsPos.Y);
+        var c = this.plugin.Configuration;
+        var widthPx = BaseWidth * ImGuiHelpers.GlobalScale;
+        var rightSpot = ImGuiHelpers.MainViewport.Pos + new Vector2(this.marketsPos.X + this.marketsSize.X, this.marketsPos.Y);
+        switch (c.HistoryPlacement)
+        {
+            case 1:
+                // (12/19) owner: hugging the Markets window's LEFT side: X = addon X - this window's width, same Y.
+                this.Flags |= ImGuiWindowFlags.NoMove;
+                this.PositionCondition = ImGuiCond.Always;
+                this.Position = ImGuiHelpers.MainViewport.Pos + new Vector2(this.marketsPos.X - widthPx, this.marketsPos.Y);
+                break;
+            case 2:
+                // (12/19) owner: "where it sits and remember a position ... open on that position every time".
+                // Movable; placed at the saved spot each time it appears (the first time: where the right side spot is).
+                this.Flags &= ~ImGuiWindowFlags.NoMove;
+                this.PositionCondition = ImGuiCond.Appearing;
+                this.Position = c.HistoryPosSet ? new Vector2(c.HistoryPosX, c.HistoryPosY) : rightSpot;
+                break;
+            default:
+                // (12/19) owner: hugging the Markets window's right side: X = addon X + its width (scaled), same Y.
+                this.Flags |= ImGuiWindowFlags.NoMove;
+                this.PositionCondition = ImGuiCond.Always;
+                this.Position = rightSpot;
+                break;
+        }
+
         // Own choice: the same height as the Markets window, a fixed width.
         // Dalamud's Window multiplies Size by the UI scale itself, so the pixel height is divided by it here.
         this.Size = new Vector2(BaseWidth, Math.Max(this.marketsSize.Y, 200f) / ImGuiHelpers.GlobalScale);
@@ -66,6 +90,8 @@ public sealed class HistoryWindow : Window
 
     public override void Draw()
     {
+        this.RememberPosition();
+
         var active = SaleHistory.ActiveRetainer();
         var pages = this.plugin.SaleHistory.Pages(active.Id);
 
@@ -148,6 +174,24 @@ public sealed class HistoryWindow : Window
         var stampWidth = ImGui.CalcTextSize(stamp).X;
         ImGui.SetCursorPosX(Math.Max(ImGui.GetCursorPosX(), right - stampWidth));
         ImGui.TextUnformatted(stamp);
+    }
+
+    /// <summary>
+    /// (12/19) owner: placement 2 remembers where the window sits. Saved when it differs from the saved spot and the
+    /// mouse button is up (so a drag is saved once, when it ends).
+    /// </summary>
+    private void RememberPosition()
+    {
+        var c = this.plugin.Configuration;
+        if (c.HistoryPlacement != 2 || ImGui.IsMouseDown(ImGuiMouseButton.Left))
+            return;
+        var pos = ImGui.GetWindowPos();
+        if (c.HistoryPosSet && Math.Abs(pos.X - c.HistoryPosX) < 0.5f && Math.Abs(pos.Y - c.HistoryPosY) < 0.5f)
+            return;
+        c.HistoryPosX = pos.X;
+        c.HistoryPosY = pos.Y;
+        c.HistoryPosSet = true;
+        c.Save();
     }
 
     /// <summary>Like the game's sale history dates: "12/19 1:38 a.m.".</summary>

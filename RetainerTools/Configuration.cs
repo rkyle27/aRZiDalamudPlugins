@@ -57,6 +57,17 @@ public sealed class Configuration : IPluginConfiguration
     public bool HistoryEnabled { get; set; } = true;
 
     /// <summary>
+    /// (12/19) owner: "Add radial for where to put the window, left or right ... another option where it sits and remember a position".
+    /// 0 = right of the Markets window (default, hugging it), 1 = left of it (hugging it), 2 = saved position (movable, remembered).
+    /// </summary>
+    public int HistoryPlacement { get; set; }
+
+    /// <summary>(12/19) owner: the remembered screen position for placement 2 (set the first time the window is shown there).</summary>
+    public bool HistoryPosSet { get; set; }
+    public float HistoryPosX { get; set; }
+    public float HistoryPosY { get; set; }
+
+    /// <summary>
     /// (12/19) owner: kept across restarts. Key 1 = character content id, key 2 = retainer id.
     /// </summary>
     public Dictionary<ulong, Dictionary<ulong, RetainerSales>> Sales { get; set; } = new();
@@ -68,6 +79,8 @@ public sealed class Configuration : IPluginConfiguration
         this.UndercutMin = Math.Max(1, this.UndercutMin);
         this.UndercutMax = Math.Max(this.UndercutMin, this.UndercutMax);
         this.Sales ??= new Dictionary<ulong, Dictionary<ulong, RetainerSales>>();
+        if (this.HistoryPlacement < 0 || this.HistoryPlacement > 2)
+            this.HistoryPlacement = 0;   // (12/19) unknown value -> the default (right)
     }
 
     public void Save() => Services.PluginInterface.SavePluginConfig(this);
