@@ -45,7 +45,7 @@ Settings on this page:
 
 When you open **"View sale history."** on a retainer, Retainer Tools saves that retainer's sales (item, price, buyer, date and time). A new look replaces the saved sales of that retainer. The saved sales are kept after you close the game.
 
-While the **Markets** window (your retainer's items for sale) is open, the Retainer History window is shown on its right side:
+While the **Markets** window (your retainer's items for sale) is open, the Retainer History window is shown next to it. Under **Window position** you choose where: on its right side, on its left side, or a saved position (drag the window where you want it and it opens there every time).
 
 - It starts on the retainer you are using.
 - Use the **arrows** to see your other retainers that have saved sales.
