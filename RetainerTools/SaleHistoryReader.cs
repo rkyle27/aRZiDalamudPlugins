@@ -97,11 +97,24 @@ public static class SaleHistoryReader
         CollectTexts(&addon->UldManager, groups, null, nodeLog, 0);
         Services.Log.Debug(nodeLog.ToString());
 
-        // One component = one list row (assumed), so each group is parsed on its own;
+        // One component = one list row, so each group is parsed on its own;
         // if that gives nothing, all texts are parsed as one run.
+        // (12/19) owner's in-game test (/xllog): the game keeps each row's texts in REVERSE order -
+        // date, buyer, price, item name (then the quantity in a nested component). A group that gives no row
+        // as it is is therefore read again reversed (item, price, buyer, date). Title / header groups have no date.
         rows = new List<SaleRow>();
         foreach (var g in groups)
-            rows.AddRange(Parse(g));
+        {
+            var groupRows = Parse(g);
+            if (groupRows.Count == 0)
+            {
+                var reversed = new List<string>(g);
+                reversed.Reverse();
+                groupRows = Parse(reversed);
+            }
+
+            rows.AddRange(groupRows);
+        }
         if (rows.Count == 0)
         {
             var all = new List<string>();
