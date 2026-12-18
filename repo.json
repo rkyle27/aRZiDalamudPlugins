@@ -31,7 +31,7 @@
     "Author": "aRZi",
     "Name": "Retainer Tools",
     "InternalName": "RetainerTools",
-    "AssemblyVersion": "1.0.1.0",
+    "AssemblyVersion": "1.0.2.0",
     "Punchline": "Copies an undercut price when you check market prices for your retainer, and shows your retainers' sale history next to the Markets window.",
     "Description": "Two tools in one plugin, each on its own settings page.\n\nUndercut Price: when you compare prices on the market board while putting an item up for sale with a retainer, the lowest price minus your amount is copied to the clipboard, ready to paste.\n- Undercut by a fixed amount, or by a random amount between a minimum and a maximum (a new amount every time).\n- Your own retainers' listings are skipped.\n- HQ items are compared with HQ listings only.\n- Optionally prints the item name and the copied price in your chat log (/echo).\n\nRetainer History: open \"View sale history.\" on a retainer and its sales are saved. A window next to the Markets window then shows them (item, price, buyer, date and time) and when they were saved. Use the arrows to see your other retainers' sales.\n\nOpen the settings with /retainertools. Not affiliated with or endorsed by Square Enix.",
     "ApplicableVersion": "any",
@@ -47,9 +47,9 @@
     "DalamudApiLevel": 15,
     "IconUrl": "https://raw.githubusercontent.com/rkyle27/aRZiDalamudPlugins/main/RetainerTools/images/icon.png",
     "AcceptsFeedback": false,
-    "DownloadLinkInstall": "https://github.com/rkyle27/aRZiDalamudPlugins/releases/download/RetainerTools-v1.0.1/RetainerTools.zip",
-    "DownloadLinkUpdate": "https://github.com/rkyle27/aRZiDalamudPlugins/releases/download/RetainerTools-v1.0.1/RetainerTools.zip",
-    "DownloadLinkTesting": "https://github.com/rkyle27/aRZiDalamudPlugins/releases/download/RetainerTools-v1.0.1/RetainerTools.zip",
-    "LastUpdate": 1797615278
+    "DownloadLinkInstall": "https://github.com/rkyle27/aRZiDalamudPlugins/releases/download/RetainerTools-v1.0.2/RetainerTools.zip",
+    "DownloadLinkUpdate": "https://github.com/rkyle27/aRZiDalamudPlugins/releases/download/RetainerTools-v1.0.2/RetainerTools.zip",
+    "DownloadLinkTesting": "https://github.com/rkyle27/aRZiDalamudPlugins/releases/download/RetainerTools-v1.0.2/RetainerTools.zip",
+    "LastUpdate": 1797619782
   }
 ]
