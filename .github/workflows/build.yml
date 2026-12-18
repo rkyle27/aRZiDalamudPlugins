@@ -31,7 +31,7 @@ jobs:
       - name: Restore and build every plugin (locked to each packages.lock.json)
         shell: pwsh
         run: |
-          foreach ($p in @("RaidingTools")) {
+          foreach ($p in @("RaidingTools", "RetainerTools")) {
             if (Test-Path "$p/$p.csproj") {
               dotnet restore "$p/$p.csproj" --locked-mode
               if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -46,5 +46,6 @@ jobs:
           name: plugins
           path: |
             RaidingTools/bin/Release/RaidingTools/*
+            RetainerTools/bin/Release/RetainerTools/*
           if-no-files-found: error
           retention-days: 14
