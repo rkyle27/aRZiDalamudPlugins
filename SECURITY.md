@@ -1,6 +1,6 @@
 # Security Policy
 
-The code of every plugin here (Raiding Tools) is public so anyone can check that it is safe. Thank you for helping keep their users protected.
+The code of every plugin here (Raiding Tools, Retainer Tools) is public so anyone can check that it is safe. Thank you for helping keep their users protected.
 
 ## Reporting a problem
 **Please do not open a public GitHub issue for security problems.**
@@ -16,3 +16,4 @@ Please include what you found, where (file / setting), and how to reproduce it.
 ## What this repository does not contain
 No keys, tokens, passwords or user data. The plugins have no server.
 - **Raiding Tools:** no network code at all. It makes no network requests.
+- **Retainer Tools:** no network code at all. It makes no network requests.

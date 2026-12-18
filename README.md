@@ -5,6 +5,7 @@ Plugins for [Dalamud](https://github.com/goatcorp/Dalamud) (XIVLauncher) for Fin
 | | Plugin | What it does |
 |---|---|---|
 | <img src="RaidingTools/images/icon.png" width="64"> | [Raiding Tools](RaidingTools) | Party Cooldowns (an overlay with your party's job icons and their important cooldowns) and Hit Labels (critical / direct hit labels on the game's flying damage numbers), each on its own settings page. |
+| <img src="RetainerTools/images/icon.png" width="64"> | [Retainer Tools](RetainerTools) | Undercut Price (copies the lowest market price minus your amount, fixed or random, when you sell with a retainer) and Retainer History (your retainers' sale history in a window next to the Markets window), each on its own settings page. |
 
 Raiding Tools replaces the earlier Damage Style and Party Cooldowns plugins. On its first start it copies your Party Cooldowns settings and your Damage Style hit label settings.
 
