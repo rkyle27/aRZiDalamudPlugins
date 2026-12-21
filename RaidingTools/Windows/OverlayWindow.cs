@@ -38,13 +38,17 @@ public sealed class OverlayWindow : Window
     private int pushedVars;
     private int pushedColors;
     private bool resetRequested;
+    private int slotInUse;        // (12/22) owner: level slot whose position is used (0 = not applied yet)
+    private bool slotSwitched;    // (12/22) owner: this frame moved the overlay to a slot's position (not a drag)
 
     public OverlayWindow(Plugin plugin)
         : base("Party Cooldowns overlay###PartyCooldownsOverlay")
     {
         this.plugin = plugin;
         this.config = plugin.Configuration;
-        this.Position = new Vector2(this.config.PosX, this.config.PosY);
+        // (12/22) owner: position per level slot; the first frame moves it to the slot of my level (PreDraw)
+        var start = this.config.PositionFor(100);
+        this.Position = new Vector2(start.X, start.Y);
         this.PositionCondition = ImGuiCond.FirstUseEver;
 
         // The overlay's own lock / transparency are the settings; Dalamud's window extras are not used on it.
@@ -56,11 +60,31 @@ public sealed class OverlayWindow : Window
         this.ShowCloseButton = false;
     }
 
-    /// <summary>"Reset overlay position": moves the overlay to the top-left (as the ACT button did).</summary>
+    /// <summary>(12/22) owner: the level slot in use (50 ... 110), shown as "(in use)" in the settings.</summary>
+    public int SlotInUse => this.slotInUse != 0 ? this.slotInUse : this.CurrentSlot();
+
+    /// <summary>(12/22) owner: the slot for my own (synced) level rounded up to the next 10 ("80 so all 71-80 will use 80
+    /// position and so on"); the preview uses its picked level. Not logged in = the last slot (100 before any).</summary>
+    public int CurrentSlot()
+    {
+        if (this.config.TestParty)
+            return Configuration.SlotFor(this.config.PreviewLevel);
+        var me = Services.ObjectTable.LocalPlayer;
+        if (me != null && me.Level > 0)
+            return Configuration.SlotFor(me.Level);
+        return this.slotInUse != 0 ? this.slotInUse : 100;
+    }
+
+    /// <summary>(12/22) owner: move the overlay to the slot's saved position again (after its X / Y was edited).</summary>
+    public void MoveToSlot() => this.slotInUse = 0;
+
+    /// <summary>"Reset overlay position": moves the overlay to the top-left (as the ACT button did).
+    /// (12/22) owner: resets only the level slot in use.</summary>
     public void ResetPosition()
     {
-        this.config.PosX = 50;
-        this.config.PosY = 50;
+        var p = this.config.PositionFor(this.SlotInUse);
+        p.X = 50;
+        p.Y = 50;
         this.config.Save();
         this.Position = new Vector2(50, 50);
         this.PositionCondition = ImGuiCond.Always;
@@ -96,6 +120,18 @@ public sealed class OverlayWindow : Window
 
     public override void PreDraw()
     {
+        // (12/22) owner: the slot changed (level, preview level) -> move to that slot's saved position
+        var slot = this.CurrentSlot();
+        if (slot != this.slotInUse)
+        {
+            this.slotInUse = slot;
+            var p = this.config.PositionFor(slot);
+            this.Position = new Vector2(p.X, p.Y);
+            this.PositionCondition = ImGuiCond.Always;
+            this.resetRequested = true;
+            this.slotSwitched = true;
+        }
+
         var flags = ImGuiWindowFlags.NoTitleBar | ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse |
                     ImGuiWindowFlags.NoCollapse | ImGuiWindowFlags.AlwaysAutoResize | ImGuiWindowFlags.NoSavedSettings |
                     ImGuiWindowFlags.NoFocusOnAppearing | ImGuiWindowFlags.NoNav | ImGuiWindowFlags.NoDocking;
@@ -129,6 +165,8 @@ public sealed class OverlayWindow : Window
             this.resetRequested = false;
             this.PositionCondition = ImGuiCond.FirstUseEver;
         }
+
+        this.slotSwitched = false;   // (12/22) owner
     }
 
     public override void Draw()
@@ -160,15 +198,17 @@ public sealed class OverlayWindow : Window
         }
 
         // remember where the overlay was moved to
-        if (!this.config.Locked && !ImGui.IsMouseDown(ImGuiMouseButton.Left))
+        // (12/22) owner: saved to the level slot in use (not on the frame that moved it to a slot's position)
+        if (!this.config.Locked && !ImGui.IsMouseDown(ImGuiMouseButton.Left) && !this.slotSwitched && this.slotInUse != 0)
         {
             var pos = ImGui.GetWindowPos();
             var x = (int)Math.Round(pos.X);
             var y = (int)Math.Round(pos.Y);
-            if (x != this.config.PosX || y != this.config.PosY)
+            var p = this.config.PositionFor(this.slotInUse);
+            if (x != p.X || y != p.Y)
             {
-                this.config.PosX = x;
-                this.config.PosY = y;
+                p.X = x;
+                p.Y = y;
                 this.config.Save();
             }
         }

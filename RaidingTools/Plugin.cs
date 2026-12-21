@@ -43,13 +43,15 @@ public sealed class Plugin : IDalamudPlugin
         this.Skills = new SkillList();
         this.Party = new Party();
         this.Icons = new Icons();
-        this.TestParty = new TestParty();
+        this.TestParty = new TestParty(this.Configuration);   // (12/22) owner: preview reads its level / jobs from the settings
         this.Swaps = new Swaps(this);   // (12/17) owner: icon swaps
         this.Cooldowns = new Cooldowns(this);
 
         // (12/17) owner: hit labels (from Damage Style)
         this.HitLog = new HitLog();
         this.Styler = new FlyTextStyler(this.Configuration, this.HitLog);
+
+        this.Ready = new ReadyCheck(this);   // (12/22) owner: "Ready" page
 
         this.Overlay = new OverlayWindow(this);
         this.configWindow = new ConfigWindow(this);
@@ -87,6 +89,8 @@ public sealed class Plugin : IDalamudPlugin
 
     public OverlayWindow Overlay { get; }
 
+    public ReadyCheck Ready { get; }   // (12/22) owner: "Ready" page
+
     public void Dispose()
     {
         Services.Framework.Update -= this.OnFrameworkUpdate;
@@ -100,12 +104,14 @@ public sealed class Plugin : IDalamudPlugin
         this.Icons.Dispose();
         this.Styler.Dispose();
         this.HitLog.Dispose();
+        this.Ready.Dispose();   // (12/22) owner: "Ready" page
     }
 
     private void OnFrameworkUpdate(IFramework framework)
     {
         this.Party.Refresh();
         this.Skills.CheckForChanges();
+        this.Ready.Update();   // (12/22) owner: "Ready" page checks (framework thread)
     }
 
     private void OnDraw()

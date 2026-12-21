@@ -11,7 +11,7 @@ Raiding Tools is a free Dalamud plugin for FINAL FANTASY XIV made by aRZi as a p
 The source code is public under the GNU Affero General Public License v3.0 ([LICENSE](../LICENSE)). You may view, copy and modify it under that license. If you share a modified version, you must share its source code under the same license.
 
 ## 3. Third-party tools and the game's rules
-Dalamud plugins are third-party tools. Square Enix's FINAL FANTASY XIV User Agreement does not allow third-party tools. Raiding Tools only shows things on **your** screen (an overlay with icons and timers, and labels on the game's own fly text). It does not automate anything and does not change what the game sends to the server. Even so, the risk of using third-party tools is never zero. **You use Raiding Tools at your own risk.**
+Dalamud plugins are third-party tools. Square Enix's FINAL FANTASY XIV User Agreement does not allow third-party tools. Raiding Tools only shows things on **your** screen (an overlay with icons and timers, and labels on the game's own fly text). It does not automate anything and does not change what the game sends to the server. The Ready page runs the game's own `/echo` command by itself to show its results, which are only shown in your own chat and are not sent to anyone. Even so, the risk of using third-party tools is never zero. **You use Raiding Tools at your own risk.**
 
 ## 4. Acceptable use
 Do not use Raiding Tools, or a modified version of it, to break the law, to harass other players, or to harm other people's computers or accounts.
