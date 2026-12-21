@@ -6,8 +6,11 @@ namespace RaidingTools;
 /// <summary>(12/06) 8 fake members with cooldowns running, only for setting up the look (same as the ACT version).</summary>
 public sealed class TestParty
 {
+    private readonly Configuration config;   // (12/22) owner: preview level and jobs come from the settings
     private List<Member>? members;
     private DateTime start;
+
+    public TestParty(Configuration config) => this.config = config;   // (12/22) owner: preview
 
     public List<Member> Members
     {
@@ -21,11 +24,12 @@ public sealed class TestParty
 
     public void Make()
     {
-        uint[] jobs = { 19, 32, 24, 40, 20, 39, 23, 27 };
-        string[] names = { "Tank One", "Tank Two", "Healer One", "Healer Two", "Melee One", "Melee Two", "Ranged One", "Caster One" };
+        // (12/22) owner: "Preview with job selection" - the picked job of each of the 8 slots at the picked level;
+        // name = job + slot (e.g. "PLD 1"), only seen in the tooltips.
+        var jobs = this.config.PreviewJobs;
         var l = new List<Member>();
-        for (var i = 0; i < jobs.Length; i++)
-            l.Add(new Member { EntityId = (uint)(i + 1), Name = names[i], Job = jobs[i], Level = 100, PartySlot = i });
+        for (var i = 0; i < jobs.Count; i++)
+            l.Add(new Member { EntityId = (uint)(i + 1), Name = Jobs.AbbrOf(jobs[i]) + " " + (i + 1), Job = jobs[i], Level = this.config.PreviewLevel, PartySlot = i });
         this.members = l;
         this.start = DateTime.UtcNow;
     }

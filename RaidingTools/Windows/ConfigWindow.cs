@@ -71,6 +71,13 @@ public sealed class ConfigWindow : Window
                 ImGui.EndTabItem();
             }
 
+            // (12/22) owner: Raiding Tools new page "Ready"
+            if (ImGui.BeginTabItem("Ready"))
+            {
+                this.DrawReady();
+                ImGui.EndTabItem();
+            }
+
             ImGui.EndTabBar();
         }
     }
@@ -98,6 +105,7 @@ public sealed class ConfigWindow : Window
             if (v)
                 this.plugin.TestParty.Make();
         });
+        this.DrawPreviewPickers();   // (12/22) owner: "Preview with job selection to be able to check different jobs"
 
         // (12/08) same two boxes as the ACT version 1.0.1
         this.Check("Only show inside duties", c.OnlyInDuty, v => c.OnlyInDuty = v);
@@ -109,6 +117,9 @@ public sealed class ConfigWindow : Window
         ImGui.SameLine();
         if (ImGui.Button("Open skill list"))
             this.plugin.Skills.OpenInEditor();
+        ImGui.Separator();
+
+        this.DrawLevelPositions();   // (12/22) owner: "Setting section for window location per levels"
         ImGui.Separator();
 
         // ---- look ----
@@ -159,6 +170,146 @@ public sealed class ConfigWindow : Window
         ImGui.Separator();
 
         ImGui.TextWrapped("Hover an icon to see its name and time left. Unlocked: drag the overlay with the left mouse button.");
+    }
+
+    // ------------------------------------------------------------------
+    //  (12/22) owner: preview = the test party with a picked level and a picked job for each of the 8 slots
+    // ------------------------------------------------------------------
+    private void DrawPreviewPickers()
+    {
+        var c = this.config;
+        ImGui.Text("Preview level:");
+        ImGui.SameLine();
+        ImGui.SetNextItemWidth(80);
+        if (ImGui.BeginCombo("##pv-level", c.PreviewLevel.ToString()))
+        {
+            foreach (var lv in Configuration.PositionLevels)
+            {
+                if (ImGui.Selectable(lv + "##pvl" + lv, lv == c.PreviewLevel))
+                {
+                    c.PreviewLevel = lv;
+                    c.Save();
+                    this.plugin.TestParty.Make();
+                }
+            }
+
+            ImGui.EndCombo();
+        }
+
+        ImGui.Text("Preview jobs:");
+        for (var i = 0; i < c.PreviewJobs.Count; i++)
+        {
+            if (i % 4 != 0)
+                ImGui.SameLine();
+            ImGui.SetNextItemWidth(80);
+            if (ImGui.BeginCombo("##pv-job" + i, (i + 1) + ": " + Jobs.AbbrOf(c.PreviewJobs[i])))
+            {
+                foreach (var abbr in Configuration.DefaultJobOrder)
+                {
+                    var id = (uint)Array.IndexOf(Jobs.Abbr, abbr);
+                    if (ImGui.Selectable(abbr + "##pvj" + i + abbr, id == c.PreviewJobs[i]))
+                    {
+                        c.PreviewJobs[i] = id;
+                        c.Save();
+                        this.plugin.TestParty.Make();
+                    }
+                }
+
+                ImGui.EndCombo();
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------
+    //  (12/22) owner: window position per level 50 ... 110 (my own synced level rounded up: 71-80 uses 80)
+    // ------------------------------------------------------------------
+    private void DrawLevelPositions()
+    {
+        var c = this.config;
+        ImGui.Text("Window position per level:");
+        ImGui.TextDisabled("(your own level, rounded up: 71-80 uses 80. The preview uses its level. Dragging saves to the one in use.)");
+        var inUse = this.plugin.Overlay.SlotInUse;
+        foreach (var p in c.LevelPositions)
+        {
+            ImGui.Text("Level " + p.Level);
+            ImGui.SameLine(90);
+            var x = p.X;
+            ImGui.SetNextItemWidth(120);
+            if (ImGui.InputInt("X##lpx" + p.Level, ref x, 1, 5))
+            {
+                p.X = x;
+                c.Save();
+                if (p.Level == inUse)
+                    this.plugin.Overlay.MoveToSlot();
+            }
+
+            ImGui.SameLine();
+            var y = p.Y;
+            ImGui.SetNextItemWidth(120);
+            if (ImGui.InputInt("Y##lpy" + p.Level, ref y, 1, 5))
+            {
+                p.Y = y;
+                c.Save();
+                if (p.Level == inUse)
+                    this.plugin.Overlay.MoveToSlot();
+            }
+
+            if (p.Level == inUse)
+            {
+                ImGui.SameLine();
+                ImGui.TextColored(new Vector4(1f, 200 / 255f, 60 / 255f, 1f), "(in use)");
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------
+    //  (12/22) owner: Page 3: Ready
+    // ------------------------------------------------------------------
+    private void DrawReady()
+    {
+        var c = this.config;
+        ImGui.Text("When to check:");
+        this.Check("When a ready check starts", c.ReadyOnReadyCheck, v => c.ReadyOnReadyCheck = v);
+        this.Check("When a countdown starts", c.ReadyOnCountdown, v => c.ReadyOnCountdown = v);
+        this.Check("When you are loaded into an instance (duty)", c.ReadyOnInstanceLoad, v => c.ReadyOnInstanceLoad = v);
+        ImGui.Separator();
+
+        ImGui.Text("What to check:");
+        this.Check("Tank stance (Iron Will, Defiance, Grit, Royal Guard)", c.ReadyTankStance, v => c.ReadyTankStance = v);
+        this.Check("Kardia (Sage)", c.ReadyKardia, v => c.ReadyKardia = v);
+        this.Check("Dance Partner (Dancer: Closed Position)", c.ReadyDancePartner, v => c.ReadyDancePartner = v);
+        this.Check("Food (Well Fed)", c.ReadyFood, v => c.ReadyFood = v);
+        ImGui.TextDisabled("Only party members loaded nearby are checked. A check is skipped below the level it is learned.");
+        ImGui.Separator();
+
+        ImGui.Text("Header message (above the name list):");
+        ImGui.SetNextItemWidth(300);
+        var text = c.ReadyHeader;
+
+        // 487 = the game's 500-byte chat line - "/echo " (6) - "<se.16>" (7)
+        if (ImGui.InputText("##ready-header", ref text, 487))
+            c.ReadyHeader = text;
+        if (ImGui.IsItemDeactivatedAfterEdit())
+            c.Save();
+
+        ImGui.SameLine();
+        ImGui.SetNextItemWidth(90);
+        if (ImGui.BeginCombo("Sound##ready-se", c.ReadySound == 0 ? "None" : "<se." + c.ReadySound + ">"))
+        {
+            for (var i = 0; i <= 16; i++)
+            {
+                if (ImGui.Selectable((i == 0 ? "None" : "<se." + i + ">") + "##se" + i, i == c.ReadySound))
+                {
+                    c.ReadySound = i;
+                    c.Save();
+                }
+            }
+
+            ImGui.EndCombo();
+        }
+
+        ImGui.TextDisabled("Sent as /echo lines (only you see them): the header, then one line per member who is missing something,");
+        ImGui.TextDisabled("for example \"Name: no Dance Partner, no food\". Nothing is sent when everyone passes.");
     }
 
     // ------------------------------------------------------------------

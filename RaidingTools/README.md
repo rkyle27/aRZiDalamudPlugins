@@ -1,9 +1,10 @@
 # Raiding Tools
 
-A Dalamud plugin for FINAL FANTASY XIV with two tools, each on its own page of the settings window:
+A Dalamud plugin for FINAL FANTASY XIV with three tools, each on its own page of the settings window:
 
 - **Party Cooldowns:** an overlay with your party's job icons and their important cooldowns.
 - **Hit Labels:** a label under critical hits, direct hits and critical direct hits on the game's flying damage numbers.
+- **Ready:** checks your party for tank stance, Kardia, Dance Partner and food, and tells you in chat (`/echo`) who is missing something.
 
 Raiding Tools replaces the earlier **Party Cooldowns** and **Damage Style** plugins. The first time it starts, it copies your Party Cooldowns settings and your Damage Style hit label settings, so you can remove the two old plugins.
 
@@ -43,7 +44,7 @@ Party Cooldowns works in every duty. It reads the party, the party list order, j
 
 ## How to use in game
 
-Open the settings with **`/raidingtools`** (or the cog next to Raiding Tools in `/xlplugins`). The window has two pages: **Party Cooldowns** and **Hit Labels**. Every change is saved and used right away.
+Open the settings with **`/raidingtools`** (or the cog next to Raiding Tools in `/xlplugins`). The window has three pages: **Party Cooldowns**, **Hit Labels** and **Ready**. Every change is saved and used right away.
 
 ### Party Cooldowns page
 
@@ -58,9 +59,11 @@ Settings on this page:
 - **Show overlay** turns the overlay on or off.
 - **Lock overlay:** the overlay can't be moved and its border is hidden, but hovering still shows the tooltips. Locked with no party, nothing is shown.
 - **Show a test party** shows 8 fake members with cooldowns running, so you can set up the look. Untick it when done.
+  - **Preview level** (50, 60, 70, 80, 90, 100, 110) and **Preview jobs** (one per member) choose what the test party shows, so you can check each job's skills at that level. The test party uses (and is dragged into) that level's window position.
 - **Only show inside duties** / **Only show during combat:** hide the overlay outside duties, or out of combat. Both ticked = only in combat inside a duty. Cooldowns keep counting while it is hidden; the test party always shows.
-- **Reset overlay position** moves the overlay to the top-left of the screen.
+- **Reset overlay position** moves the overlay to the top-left of the screen (only the window position of the level in use).
 - **Open skill list** opens `RaidingTools_Skills.txt` in Notepad (see below).
+- **Window position per level:** a saved overlay position (X and Y) for each level 50, 60, 70, 80, 90, 100 and 110. The level in use is your own (synced) level rounded up to the next 10: level 71-80 uses 80, 51-60 uses 60, 50 and below uses 50. The overlay moves there when your level changes (for example in a level 70 duty). Dragging the overlay saves to the level in use, marked **(in use)**. You can also type X and Y.
 - **Background transparency** and **Icon transparency:** left = see-through, right = solid.
 - **Icon size**, **Icon spacing** and **Row spacing** in pixels.
 - **Show these:** turn each group on or off: tank mitigation, party mitigation, healer cooldowns, party buffs, personal shields / mits, utility.
@@ -82,6 +85,19 @@ Settings on this page:
 - **For numbers from** chooses whose numbers get labels: yours, others hitting you, your pet / summon.
 - The **Preview** buttons show a sample number with its label on your own character, so you can check your texts and colors without fighting.
 
+### Ready page
+
+- **When to check:** when a ready check starts, when a countdown starts, and / or when you are loaded into an instance (duty). For a duty, the check runs once every party member who is in the same zone is loaded near you.
+- **What to check:**
+  - **Tank stance:** tanks without Iron Will, Defiance, Grit or Royal Guard.
+  - **Kardia:** Sages without Kardia.
+  - **Dance Partner:** Dancers without Closed Position.
+  - **Food:** anyone without Well Fed.
+- Only party members loaded near you are checked. A check is skipped for a member below the level it is learned (synced level).
+- **Header message** and **Sound** (`<se.1>` to `<se.16>`, or none): the first line. It is sent only if the text or the sound is set.
+- Then one line per member who is missing something, with everything they are missing, for example `Name: no Dance Partner, no food`. Nothing at all is sent when everyone passes.
+- Every line is a real `/echo` command run through the game's chat box, so the sound plays. Echo lines are only shown in your own chat.
+
 ## Level sync
 
 Each member's level comes from the game. In duties this is the synced level, so a level 70 duty only shows skills learned by level 70, with the right charges and recast times (for example Sentinel instead of Guardian).
@@ -101,7 +117,7 @@ Cooldowns (and the changed icons above) start fresh on a zone change and on a wi
 
 - Cooldowns start when the game reports that a party member used the skill. If a member used a skill before you entered the zone (or before the plugin loaded), the plugin can't know about it.
 - After a game patch, the hit labels keep working. If the game changed a lot, the "For numbers from" boxes may not be able to tell who hit whom until the plugin is updated; labels then only show when all three boxes are ticked. The Hit Labels page shows a note when this happens.
-- Raiding Tools only changes what **you** see on your own screen. It does not automate anything.
+- Raiding Tools only changes what **you** see on your own screen. It does not automate anything. The Ready page's `/echo` lines are only shown in your own chat.
 
 ## Legal
 
