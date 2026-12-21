@@ -13,9 +13,7 @@
     "overlay",
     "fly text",
     "critical",
-    "direct hit",
-    "ready check",
-    "food"
+    "direct hit"
   ],
   "ApplicableVersion": "any",
   "DalamudApiLevel": 15,
