@@ -1,8 +1,8 @@
 # Privacy Policy for Raiding Tools
 
-**Effective date: December 17, 2026**
+**Effective date: December 22, 2026**
 
-Raiding Tools is a Dalamud plugin for FINAL FANTASY XIV made by aRZi (Party Cooldowns, Hit Labels and Ready in one plugin). This policy explains what it does with data.
+Raiding Tools is a Dalamud plugin for FINAL FANTASY XIV made by aRZi (Party Cooldowns, Hit Labels, Ready and Mudra Helper in one plugin). This policy explains what it does with data.
 
 ## 1. Short version
 Raiding Tools **uses no network at all**. It sends nothing anywhere and downloads nothing. No telemetry, no analytics, no accounts, no logins, no cookies, no update checks of its own. Icons come from the game's own files on your computer. (Dalamud itself downloads and updates plugins from the address you add in its settings. That is Dalamud, not this plugin.)
@@ -10,13 +10,14 @@ Raiding Tools **uses no network at all**. It sends nothing anywhere and download
 ## 2. What stays on your computer
 | What | Where | Why |
 |---|---|---|
-| Your settings (overlay positions per level, lock, transparency, sizes, groups, order, shortcuts, preview level and jobs; hit label texts, colors and on/off choices; Ready page choices, header message and sound) | Dalamud's plugin config file for Raiding Tools | So your settings are kept between game sessions |
+| Your settings (overlay positions per level, lock, transparency, sizes, groups, order, shortcuts, preview level and jobs, the order and on / off of the "Show these" groups, your skill choices per job; hit label texts, colors and on/off choices; Ready page choices, header message and sound; Mudra Helper's look, position and preview) | Dalamud's plugin config file for Raiding Tools | So your settings are kept between game sessions |
 
 You can delete it at any time: remove the plugin in `/xlplugins`, or delete the Raiding Tools config file and folder.
 
 ## 3. What it reads while the game runs
 - **Your party:** members' names, jobs and levels, and the order of the in-game party list, to draw one row per member.
-- **The results of actions** used by your party members (which action was used, and by whom), to start that skill's cooldown.
+- **The results of actions** used by your party members (which action was used, and by whom), to start that skill's cooldown, and for Astrologians which cards they drew and played (AST Draw).
+- **Your own character's job, level and statuses** (Kassatsu), for the Mudra Helper.
 - **Zone changes, wipes and duty restarts**, to start all cooldowns fresh.
 - **The game's own data and icon files** (action icons, action names, job icons).
 - **Keyboard keys** only to notice the shortcuts you set for show / hide and lock / unlock.

@@ -1,10 +1,11 @@
 # Raiding Tools
 
-A Dalamud plugin for FINAL FANTASY XIV with three tools, each on its own page of the settings window:
+A Dalamud plugin for FINAL FANTASY XIV with four tools, each on its own page of the settings window:
 
 - **Party Cooldowns:** an overlay with your party's job icons and their important cooldowns.
 - **Hit Labels:** a label under critical hits, direct hits and critical direct hits on the game's flying damage numbers.
 - **Ready:** checks your party for tank stance, Kardia, Dance Partner and food, and tells you in chat (`/echo`) who is missing something.
+- **Mudra Helper:** for your own Ninja, an overlay with each Ninjutsu you have at your level and its mudras in order.
 
 Raiding Tools replaces the earlier **Party Cooldowns** and **Damage Style** plugins. The first time it starts, it copies your Party Cooldowns settings and your Damage Style hit label settings, so you can remove the two old plugins.
 
@@ -14,12 +15,15 @@ Raiding Tools uses no internet at all.
 
 An overlay with one row per party member, showing the job icon and then that member's important cooldowns. These are the skills a party leader calls:
 
-- **Tank mitigation:** Rampart, Sentinel / Guardian, Holmgang, Living Dead, Superbolide and more.
-- **Party mitigation:** Reprisal, Feint, Addle, Mantra, Divine Veil, Shake It Off, Troubadour, Tactician, Shield Samba, Magick Barrier and more.
-- **Healer cooldowns:** Temperance, Expedient, Neutral Sect, Kerachole, Pneuma and more.
-- **Party buffs:** Brotherhood, Battle Litany, Divination, Searing Light, Technical Step, Starry Muse and more.
-- **Personal shields / mits:** Riddle of Earth, Shade Shift, Arcane Crest, Manaward, Radiant Aegis, Tempera Coat.
-- **Utility:** Arm's Length, Surecast, Swiftcast, Second Wind, Bloodbath, True North and more.
+- **Tank Invulns:** Hallowed Ground, Holmgang, Living Dead, Superbolide.
+- **Tank Mitigations** (skills a tank can put on another member): Cover, Intervention, Nascent Flash, Oblation, The Blackest Night, Heart of Stone / Heart of Corundum, Equilibrium, Aurora.
+- **Personal mitigation** (tanks and DPS, for themselves): Rampart, Sentinel / Guardian, Bulwark, Vengeance / Damnation, Shadow Wall / Shadowed Vigil, Nebula / Great Nebula, Riddle of Earth, Shade Shift, Arcane Crest, Third Eye / Tengentsu, Manaward, Radiant Aegis, Tempera Coat and more.
+- **Party mitigation:** Reprisal, Feint, Addle, Divine Veil, Passage of Arms, Shake It Off, Dark Missionary, Heart of Light, Temperance, Sacred Soil, Expedient, Collective Unconscious, Neutral Sect, Kerachole, Holos, Troubadour, Tactician, Shield Samba, Magick Barrier, Mantra, Nature's Minne, Curing Waltz and more.
+- **Healer cooldowns** (White Mage, Scholar, Astrologian, Sage): Benediction, Excogitation, Essential Dignity, Pneuma, Thin Air, Lightspeed and more.
+- **Party buffs:** Brotherhood, Battle Litany, Chain Stratagem, Divination, Searing Light, Technical Step, Devilment, Starry Muse and more.
+- **Role Actions:** Arm's Length, Surecast, Swiftcast, Provoke, Shirk, Interject, Rescue, Second Wind, Bloodbath, True North, Head Graze, Lucid Dreaming, and (off until you turn them on in **Skills per job**) Low Blow, Leg Sweep, Leg Graze, Foot Graze, Peloton, Sleep, Repose, Esuna.
+- **AST Draw:** for every Astrologian, the cards of their last Astral Draw or Umbral Draw (the Balance, the Arrow, the Spire and Lord of Crowns, or the Spear, the Bole, the Ewer and Lady of Crowns). Cards have no cooldown; a card turns grey when it is played. A new Draw shows the new cards. Nothing is shown for an Astrologian until their first Draw is seen.
+- **DNC Standard Step:** the Dancer's Standard Step cooldown (Finishing Move starts it too).
 
 A used skill turns grey, with a clockwise sweep and the seconds left, like in game. Skills with charges show how many charges are ready in the corner.
 
@@ -28,6 +32,8 @@ Some icons change for a short time after they are used, like the game's own butt
 - **Summon Seraph** shows **Consolation** for 22 seconds (while Seraph is out), with its charges counting down 2, 1, 0 as Consolation is used. At 0 the icon is grey.
 - **Temperance** shows **Divine Caress** for 30 seconds, or until Divine Caress is used (level 100).
 - **Neutral Sect** shows **Sun Sign** for 30 seconds, or until Sun Sign is used (level 100).
+- **Tempera Coat** shows **Tempera Grassa** for 10 seconds, or until Tempera Grassa is used (level 88).
+- After **Summon Seraph**, for Seraph's 22 seconds, **Whispering Dawn** shows **Angel's Whisper** and **Fey Illumination** shows **Seraphic Illumination**. These are the same buttons, so their own cooldown keeps showing on them.
 
 Party Cooldowns works in every duty. It reads the party, the party list order, jobs and levels from the game. Icons come from the game's own files.
 
@@ -44,7 +50,7 @@ Party Cooldowns works in every duty. It reads the party, the party list order, j
 
 ## How to use in game
 
-Open the settings with **`/raidingtools`** (or the cog next to Raiding Tools in `/xlplugins`). The window has three pages: **Party Cooldowns**, **Hit Labels** and **Ready**. Every change is saved and used right away.
+Open the settings with **`/raidingtools`** (or the cog next to Raiding Tools in `/xlplugins`). The window has four pages: **Party Cooldowns**, **Hit Labels**, **Ready** and **Mudra Helper**. Every change is saved and used right away.
 
 ### Party Cooldowns page
 
@@ -65,7 +71,8 @@ Settings on this page:
 - **Window position per level:** a saved overlay position (X and Y) for each level 50, 60, 70, 80, 90, 100 and 110. The level in use is your own (synced) level rounded up to the next 10: level 71-80 uses 80, 51-60 uses 60, 50 and below uses 50. The overlay moves there when your level changes (for example in a level 70 duty). Dragging the overlay saves to the level in use, marked **(in use)**. You can also type X and Y.
 - **Background transparency** and **Icon transparency:** left = see-through, right = solid.
 - **Icon size**, **Icon spacing** and **Row spacing** in pixels.
-- **Show these:** turn each group on or off: tank mitigation, party mitigation, healer cooldowns, party buffs, personal shields / mits, utility.
+- **Show these:** the groups above, as a list. Tick a group to show it. The **up / down arrows** move a group in the list: the top group's icons come first (left) in every row, the next group's after them, and so on.
+- **Skills per job...** opens a window where you pick a job and choose, for each of its skills, whether it is shown and in which **Show these** group it is. It closes when the Raiding Tools window is closed.
 - **Order of party members:**
   - **Same as the party list:** the same order as your in-game party list.
   - **By role, then job:** pick a role in **Role order** and move it with **Up / Down**. Pick a job in **Job order inside the selected role** and move it the same way.
@@ -96,6 +103,22 @@ Settings on this page:
 - **Header message** and **Sound** (`<se.1>` to `<se.16>`, or none): the first line. It is sent only if the text or the sound is set.
 - Then one line per member who is missing something, with everything they are missing, for example `Name: no Dance Partner, no food`. Nothing at all is sent when everyone passes.
 - Every line is a real `/echo` command run through the game's chat box, so the sound plays. Echo lines are only shown in your own chat.
+
+### Mudra Helper page
+
+For your own character, only while you are a Ninja. One row per Ninjutsu you have at your (synced) level: the Ninjutsu's icon, then its mudras in order:
+
+- Fuma Shuriken: Ten (level 30)
+- Katon: Chi, Ten (level 35)
+- Raiton: Ten, Chi (level 35)
+- Hyoton: Ten, Jin (level 45)
+- Huton: Jin, Chi, Ten (level 45)
+- Doton: Ten, Jin, Chi (level 45)
+- Suiton: Ten, Chi, Jin (level 45)
+
+While **Kassatsu** is on you (level 76 and up), Katon's icon shows **Goka Mekkyaku** and Hyoton's icon shows **Hyosho Ranryu**. Hover an icon to see its name.
+
+The page has the same look settings as Party Cooldowns, with their own values: show overlay, lock overlay, a preview (on any job, with a preview level), only inside duties / only during combat, reset overlay position, background and icon transparency, icon size, icon spacing and row spacing.
 
 ## Level sync
 

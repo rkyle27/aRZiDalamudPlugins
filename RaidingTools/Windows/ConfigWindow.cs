@@ -18,11 +18,7 @@ namespace RaidingTools.Windows;
 /// </summary>
 public sealed class ConfigWindow : Window
 {
-    private static readonly string[] CategoryText =
-    {
-        "Tank mitigation", "Party mitigation", "Healer cooldowns", "Party buffs", "Personal shields / mits",
-        "Utility (Arm's Length, Surecast, Swiftcast, Second Wind, Bloodbath, True North)",   // (12/17) owner: new utility skills
-    };
+    // (12/22) owner 1.2.0: the 6 old "Show these" box texts removed - the sections' names are SkillList.CategoryNames
 
     private readonly Plugin plugin;
     private readonly Configuration config;
@@ -52,6 +48,7 @@ public sealed class ConfigWindow : Window
     {
         this.listening = 0;
         this.RespectCloseHotkey = true;
+        this.plugin.JobSkills.IsOpen = false;   // (12/22) owner 1.2.0: "will close when raid tools window is closed too"
     }
 
     public override void Draw()
@@ -75,6 +72,13 @@ public sealed class ConfigWindow : Window
             if (ImGui.BeginTabItem("Ready"))
             {
                 this.DrawReady();
+                ImGui.EndTabItem();
+            }
+
+            // (12/22) owner 1.2.0: Raiding Tools new page "Mudra Helper"
+            if (ImGui.BeginTabItem("Mudra Helper"))
+            {
+                this.DrawMudra();
                 ImGui.EndTabItem();
             }
 
@@ -129,14 +133,25 @@ public sealed class ConfigWindow : Window
         ImGui.Separator();
 
         // ---- groups ----
-        ImGui.Text("Show these:");
-        for (var i = 0; i < SkillList.Categories.Length; i++)
+        // (12/22) owner 1.2.0: "Show these" = an ordered list, each row a box + up / down arrows; top = left-most icons
+        ImGui.Text("Show these (top = left in each row):");
+        for (var i = 0; i < c.SectionOrder.Count; i++)
         {
-            var cat = SkillList.Categories[i];
-            if (i % 3 != 0)
-                ImGui.SameLine(10 + ((i % 3) * 200));
-            this.Check(CategoryText[i] + "##cat" + cat, c.CategoryOn(cat), v => c.SetCategory(cat, v));
+            var cat = c.SectionOrder[i];
+            if (ImGui.ArrowButton("##secup" + cat, ImGuiDir.Up))
+                this.MoveSection(i, -1);
+            ImGui.SameLine();
+            if (ImGui.ArrowButton("##secdn" + cat, ImGuiDir.Down))
+                this.MoveSection(i, 1);
+            ImGui.SameLine();
+            this.Check(SkillList.CategoryName(cat) + "##cat" + cat, c.CategoryOn(cat), v => c.SetCategory(cat, v));
         }
+
+        // (12/22) owner 1.2.0: "a button that show new window ... setting for each job on what skill to show on what section"
+        if (ImGui.Button("Skills per job..."))
+            this.plugin.JobSkills.IsOpen = true;
+        ImGui.SameLine();
+        ImGui.TextDisabled("(which skills each job shows, and in which section)");
 
         ImGui.Separator();
 
@@ -526,6 +541,64 @@ public sealed class ConfigWindow : Window
         if (ImGui.Button("Down##job", new Vector2(60, 0)))
             this.MoveJob(jobs, 1);
         ImGui.EndGroup();
+    }
+
+    /// <summary>(12/22) owner 1.2.0: moves a "Show these" section up (-1) or down (+1).</summary>
+    private void MoveSection(int i, int dir)
+    {
+        var c = this.config;
+        var j = i + dir;
+        if (i < 0 || j < 0 || j >= c.SectionOrder.Count)
+            return;
+        (c.SectionOrder[i], c.SectionOrder[j]) = (c.SectionOrder[j], c.SectionOrder[i]);
+        c.Save();
+    }
+
+    // ------------------------------------------------------------------
+    //  (12/22) owner 1.2.0: Page 4: Mudra Helper (the same look options as Party Cooldowns, its own saved values)
+    // ------------------------------------------------------------------
+    private void DrawMudra()
+    {
+        var c = this.config;
+        ImGui.TextWrapped("Mudra Helper - for your own Ninja: each Ninjutsu you have at your (synced) level, then its mudras in order. " +
+                          "While Kassatsu is on you (level 76+), Katon shows Goka Mekkyaku and Hyoton shows Hyosho Ranryu.");
+        ImGui.Separator();
+        this.Check("Show overlay##mudra", c.MudraShowOverlay, v => c.MudraShowOverlay = v);
+        ImGui.SameLine(160);
+        this.Check("Lock overlay (can't be moved; hover still works)##mudra", c.MudraLocked, v => c.MudraLocked = v);
+        this.Check("Show a preview (on any job, to set up the look)##mudra", c.MudraPreview, v => c.MudraPreview = v);
+        ImGui.Text("Preview level:");
+        ImGui.SameLine();
+        ImGui.SetNextItemWidth(80);
+        if (ImGui.BeginCombo("##mudra-level", c.MudraPreviewLevel.ToString()))
+        {
+            foreach (var lv in Configuration.MudraPreviewLevels)
+            {
+                if (ImGui.Selectable(lv + "##mpl" + lv, lv == c.MudraPreviewLevel))
+                {
+                    c.MudraPreviewLevel = lv;
+                    c.Save();
+                }
+            }
+
+            ImGui.EndCombo();
+        }
+
+        this.Check("Only show inside duties##mudra", c.MudraOnlyInDuty, v => c.MudraOnlyInDuty = v);
+        ImGui.SameLine(230);
+        this.Check("Only show during combat##mudra", c.MudraOnlyInCombat, v => c.MudraOnlyInCombat = v);
+        if (ImGui.Button("Reset overlay position##mudra"))
+            this.plugin.Mudra.ResetPosition();
+        ImGui.Separator();
+
+        this.Slider("Background transparency##mudra", c.MudraBgOpacity, 0, 100, v => c.MudraBgOpacity = v);
+        this.Slider("Icon transparency##mudra", c.MudraIconOpacity, 10, 100, v => c.MudraIconOpacity = v);
+        ImGui.TextDisabled("(left = see-through, right = solid)");
+        this.Number("Icon size##mudra", c.MudraIconSize, 16, 96, v => c.MudraIconSize = v);
+        this.Number("Icon spacing##mudra", c.MudraSpacing, 0, 40, v => c.MudraSpacing = v);
+        this.Number("Row spacing##mudra", c.MudraRowSpacing, 0, 40, v => c.MudraRowSpacing = v);
+        ImGui.Separator();
+        ImGui.TextWrapped("Hover an icon to see its name. Unlocked: drag the overlay with the left mouse button.");
     }
 
     private void MoveRole(int dir)

@@ -21,6 +21,9 @@ public sealed class Skill
     public string Group = string.Empty;          // name of the first skill in a "replaces" chain
     public int Order;
 
+    /// <summary>(12/22) owner 1.2.0: "off" in the extras = not shown by default (new role actions, owner: "default unticked").</summary>
+    public bool DefaultOff;
+
     public int ChargesAt(int level)
     {
         var c = 1;
@@ -57,7 +60,22 @@ public sealed class SkillList
 {
     // (12/17) owner: Raiding Tools names for the skill list and its version marker (same mechanism as Party Cooldowns)
     public const string FileName = "RaidingTools_Skills.txt";
-    public static readonly string[] Categories = { "tank", "party", "heal", "buff", "shield", "utility" };
+    // (12/22) owner 1.2.0: "Redo what "Show these" has" - the sections, default order left to right. "astdraw" has no lines in
+    // the list (its cards are drawn by AstDraw.cs) but is a section like the others.
+    public static readonly string[] Categories = { "invuln", "tankmit", "personal", "partymit", "healer", "buff", "role", "astdraw", "dncstep" };
+
+    /// <summary>(12/22) owner 1.2.0: the sections' names in the settings (same order as <see cref="Categories"/>).</summary>
+    public static readonly string[] CategoryNames =
+    {
+        "Tank Invulns", "Tank Mitigations", "Personal mitigation", "Party mitigation", "Healer cooldowns", "Party buffs", "Role Actions",
+        "AST Draw", "DNC Standard Step",
+    };
+
+    public static string CategoryName(string category)
+    {
+        var i = Array.IndexOf(Categories, category);
+        return i >= 0 ? CategoryNames[i] : category;
+    }
 
     private const string ResourceName = "RaidingTools.RaidingTools_Skills.txt";
     private const string VersionFileName = "RaidingTools_Skills.version";
@@ -206,11 +224,20 @@ public sealed class SkillList
                 continue;
             }
 
+            // (12/22) owner 1.2.0: "off" = not shown by default
+            if (o == "off")
+            {
+                s.DefaultOff = true;
+                k++;
+                continue;
+            }
+
             if (o == "replaces")
             {
                 k++;
                 var nm = new List<string>();
-                while (k < w.Length && w[k].ToLowerInvariant() != "charges" && w[k].ToLowerInvariant() != "recast")
+                // (12/22) owner 1.2.0: "off" also ends the name
+                while (k < w.Length && w[k].ToLowerInvariant() != "charges" && w[k].ToLowerInvariant() != "recast" && w[k].ToLowerInvariant() != "off")
                 {
                     nm.Add(w[k]);
                     k++;
