@@ -398,8 +398,7 @@ public sealed class OverlayWindow : Window
             Available = drawLeft > 0 ? 0 : 1,
             Remaining = drawLeft,
             Fraction = drawLeft > 0 ? Math.Clamp(drawLeft / AstDraw.DrawRecast, 0, 1) : 0,
-            Tip = nextName + " - " + first + "
-" + (drawLeft > 0 ? "Ready in " + Secs(drawLeft) : "Ready") +
+            Tip = nextName + " - " + first + "\n" + (drawLeft > 0 ? "Ready in " + Secs(drawLeft) : "Ready") +
                   "   (recast " + AstDraw.DrawRecast + " s, shared by Astral Draw and Umbral Draw)",
         });
         x += s + c.Spacing;
