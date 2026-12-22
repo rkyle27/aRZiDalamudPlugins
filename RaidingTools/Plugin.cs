@@ -9,8 +9,8 @@ namespace RaidingTools;
 /// <summary>
 /// (12/06) owner: Dalamud port of the ACT plugin "Party Cooldowns": same features, inside the game.
 /// Icons come from the game's own files and the party from the game, so there is no network code at all.
-/// The skill list is RaidingTools_Skills.txt in the plugin config folder (same format as the ACT version),
-/// editable, and reloads when it is saved.
+/// The skill list is RaidingTools_Skills.txt built into the dll (same format as the ACT version).
+/// (12/22 12:30) owner 1.1.1: no longer copied to the config folder or editable by the user.
 /// (12/17) owner: "i want both party cooldowns and damage style (hit labels only, damage info things removed) in one
 /// plugins, remove both and a new plugin using party cooldown icon, name "Raiding Tools" party cooldown and hit labels
 /// on different pages." -> one settings window with two pages, opened with /raidingtools. No network requests at all.
@@ -110,7 +110,6 @@ public sealed class Plugin : IDalamudPlugin
     private void OnFrameworkUpdate(IFramework framework)
     {
         this.Party.Refresh();
-        this.Skills.CheckForChanges();
         this.Ready.Update();   // (12/22) owner: "Ready" page checks (framework thread)
     }
 

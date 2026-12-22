@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Reflection;
@@ -48,9 +47,11 @@ public sealed class Skill
 }
 
 /// <summary>
-/// (12/06) The skill list file. The default list is inside the dll (owner's choice) and is copied to the plugin
-/// config folder the first time; the copy there is the one that is read and edited. Saving it reloads it.
-/// Same parser rules as the ACT version (# lines, | columns, extras).
+/// (12/22 12:30) owner 1.1.1: "i dont need skill list editable by user. remove this button. if it is not needed, just
+/// remove the text file" -> the skill list is read only from the list built into the dll (RaidingTools_Skills.txt in the
+/// repo, embedded); no copy in the config folder, no Notepad button, no file watching. The old copy and its version
+/// marker left in the config folder by 1.0.0 - 1.1.0 are deleted on start (only those two files).
+/// Same parser rules as before (# lines, | columns, extras).
 /// </summary>
 public sealed class SkillList
 {
@@ -61,83 +62,40 @@ public sealed class SkillList
     private const string ResourceName = "RaidingTools.RaidingTools_Skills.txt";
     private const string VersionFileName = "RaidingTools_Skills.version";
 
-    private DateTime stamp = DateTime.MinValue;
-    private DateTime lastCheck = DateTime.MinValue;
-
     public SkillList()
     {
-        var folder = Services.PluginInterface.ConfigDirectory.FullName;
-        this.FilePath = Path.Combine(folder, FileName);
+        // (12/22 12:30) owner 1.1.1: remove the old editable copy (and its version marker) from the config folder
         try
         {
-            Directory.CreateDirectory(folder);
-
-            // (12/06) owner: "Make it so when i update it on dalamud plugin updater it updates itself, always"
-            // -> the first load of every new plugin version replaces the copy in the config folder with the
-            //    built-in list (edits made to the copy last until the next plugin update).
-            var version = typeof(SkillList).Assembly.GetName().Version?.ToString() ?? "?";
-            var marker = Path.Combine(folder, VersionFileName);
-            var copiedFor = File.Exists(marker) ? File.ReadAllText(marker).Trim() : string.Empty;
-            if (!File.Exists(this.FilePath) || copiedFor != version)
+            var folder = Services.PluginInterface.ConfigDirectory.FullName;
+            foreach (var name in new[] { FileName, VersionFileName })
             {
-                this.CopyDefault();
-                File.WriteAllText(marker, version);
-                Services.Log.Info($"Party Cooldowns: skill list updated to the one built into v{version}.");
+                var path = Path.Combine(folder, name);
+                if (File.Exists(path))
+                {
+                    File.Delete(path);
+                    Services.Log.Info($"Party Cooldowns: removed the old skill list file {name} (the list is built in now).");
+                }
             }
         }
         catch (Exception ex)
         {
-            Services.Log.Error(ex, "Party Cooldowns: could not copy the default skill list.");
+            Services.Log.Warning(ex, "Party Cooldowns: could not remove the old skill list file.");
         }
 
         this.Load();
     }
 
-    public string FilePath { get; }
-
-    /// <summary>The skills in file order. Replaced as a whole on reload (never changed in place).</summary>
+    /// <summary>The skills in file order.</summary>
     public List<Skill> Skills { get; private set; } = new();
 
-    public string Message { get; private set; } = string.Empty;
-
-    /// <summary>Called every frame; checks the file once a second, like the ACT version.</summary>
-    public void CheckForChanges()
-    {
-        var now = DateTime.UtcNow;
-        if ((now - this.lastCheck).TotalSeconds < 1)
-            return;
-        this.lastCheck = now;
-        try
-        {
-            if (File.Exists(this.FilePath) && File.GetLastWriteTimeUtc(this.FilePath) != this.stamp)
-                this.Load();
-        }
-        catch (Exception ex)
-        {
-            this.Message = "could not read the file: " + ex.Message;
-        }
-    }
-
-    /// <summary>Opens the skill list in Notepad (as the ACT version did).</summary>
-    public void OpenInEditor()
-    {
-        try
-        {
-            Process.Start("notepad.exe", "\"" + this.FilePath + "\"");
-        }
-        catch (Exception ex)
-        {
-            Services.Log.Warning(ex, "Party Cooldowns: could not open the skill list.");
-        }
-    }
-
-    private void CopyDefault()
+    private static string[] ReadBuiltIn()
     {
         using var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream(ResourceName);
         if (stream == null)
             throw new InvalidOperationException("default skill list missing from the plugin");
-        using var file = File.Create(this.FilePath);
-        stream.CopyTo(file);
+        using var reader = new StreamReader(stream);
+        return reader.ReadToEnd().Replace("\r\n", "\n").Split('\n');
     }
 
     private void Load()
@@ -146,15 +104,7 @@ public sealed class SkillList
         var problems = new List<string>();
         try
         {
-            if (!File.Exists(this.FilePath))
-            {
-                this.Skills = list;
-                this.Message = "file not found";
-                return;
-            }
-
-            this.stamp = File.GetLastWriteTimeUtc(this.FilePath);
-            var lines = File.ReadAllLines(this.FilePath);
+            var lines = ReadBuiltIn();   // (12/22 12:30) owner 1.1.1: built-in list only
             for (var i = 0; i < lines.Length; i++)
             {
                 var line = lines[i].Trim();
@@ -221,12 +171,12 @@ public sealed class SkillList
             }
 
             this.Skills = list;
-            this.Message = list.Count + " skills loaded " + DateTime.Now.ToString("HH:mm:ss") +
-                           (problems.Count > 0 ? ", could not read: " + string.Join(", ", problems) : string.Empty);
+            if (problems.Count > 0)
+                Services.Log.Warning("Party Cooldowns: built-in skill list, could not read: " + string.Join(", ", problems));
         }
         catch (Exception ex)
         {
-            this.Message = "could not read the file: " + ex.Message;
+            Services.Log.Error(ex, "Party Cooldowns: could not read the built-in skill list.");
         }
     }
 
