@@ -365,6 +365,45 @@ public sealed class OverlayWindow : Window
         var c = this.config;
         if (Jobs.AbbrOf(m.Job) != "AST" || lvl < AstDraw.DrawLevel)
             return x;
+        var first = m.Name.IndexOf(' ') > 0 ? m.Name[..m.Name.IndexOf(' ')] : m.Name;
+
+        // (12/22) owner 1.2.2: the Draw icon first - the NEXT Draw like the game's button ("A"), grey with the 55 s sweep.
+        // Before any Draw is seen: Astral Draw, ready.
+        bool lastUmbral;
+        double drawLeft;
+        bool drawSeen;
+        if (c.TestParty)
+        {
+            drawSeen = true;
+            lastUmbral = false;
+            drawLeft = 30;   // test party: Umbral Draw next, 30 s left
+        }
+        else
+        {
+            drawSeen = this.plugin.AstDraw.TryGetDraw(m.EntityId, out lastUmbral, out var drawnAt);
+            drawLeft = drawSeen ? AstDraw.DrawRecast - (DateTime.UtcNow - drawnAt).TotalSeconds : 0;
+        }
+
+        if (drawLeft < 0)
+            drawLeft = 0;
+        var nextId = drawSeen && !lastUmbral ? AstDraw.UmbralDrawId : AstDraw.AstralDrawId;
+        var nextName = this.plugin.Icons.ActionName(nextId);
+        list.Add(new DrawIcon
+        {
+            Pos = new Vector2(x, y),
+            Size = s,
+            IconId = this.plugin.Icons.ActionIcon(nextId),
+            Label = nextName,
+            MaxCharges = 1,
+            Available = drawLeft > 0 ? 0 : 1,
+            Remaining = drawLeft,
+            Fraction = drawLeft > 0 ? Math.Clamp(drawLeft / AstDraw.DrawRecast, 0, 1) : 0,
+            Tip = nextName + " - " + first + "
+" + (drawLeft > 0 ? "Ready in " + Secs(drawLeft) : "Ready") +
+                  "   (recast " + AstDraw.DrawRecast + " s, shared by Astral Draw and Umbral Draw)",
+        });
+        x += s + c.Spacing;
+
         bool umbral;
         bool[] played;
         if (c.TestParty)
@@ -377,7 +416,6 @@ public sealed class OverlayWindow : Window
             return x;
         }
 
-        var first = m.Name.IndexOf(' ') > 0 ? m.Name[..m.Name.IndexOf(' ')] : m.Name;
         var count = lvl >= AstDraw.CrownLevel ? 4 : 3;
         for (var i = 0; i < count; i++)
         {

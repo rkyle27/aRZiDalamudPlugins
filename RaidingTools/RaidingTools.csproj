@@ -7,7 +7,7 @@
     <!-- (12/17) owner: "Remember to add version ok? 1.0.0" -->
     <!-- (12/22) owner: 1.1.0 = window position per level, preview with job selection, new page "Ready" -->
     <!-- (12/22) owner: 1.2.0 = Mudra Helper page, new "Show these" sections with order, AST Draw, DNC Standard Step, Skills per job window -->
-    <Version>1.2.1.0</Version>
+    <Version>1.2.2.0</Version>
     <AssemblyName>RaidingTools</AssemblyName>
     <RootNamespace>RaidingTools</RootNamespace>
     <Nullable>enable</Nullable>

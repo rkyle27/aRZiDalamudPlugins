@@ -13,6 +13,8 @@ namespace RaidingTools;
 /// A card is played (grey) when its id is used, or Play I / II / III / Minor Arcana (slot 1 / 2 / 3 / crown) is used.
 /// A new Draw replaces the hand. Nothing is known for an AST until their first Draw is seen. The player's own AST uses the
 /// same action results (no job gauge). Cleared with the cooldowns on a zone change, wipe or duty restart.
+/// (12/22) owner 1.2.2: "ast only cards and no astral/unbral draw icon?" + "A": a Draw icon first, showing the NEXT Draw like the
+/// game's button (after Astral Draw: Umbral Draw), grey with the 55 s sweep (the two Draws share one recast).
 /// </summary>
 public sealed class AstDraw
 {
@@ -20,6 +22,7 @@ public sealed class AstDraw
     public const uint UmbralDrawId = 37018;
     public const int DrawLevel = 30;
     public const int CrownLevel = 70;
+    public const double DrawRecast = 55;   // (12/22) owner 1.2.2: Astral Draw / Umbral Draw shared recast
 
     // slot 0..2 = Play I / II / III, slot 3 = Minor Arcana (crown card)
     private static readonly uint[] AstralCards = { 37023, 37024, 37025, 7444 };   // the Balance, the Arrow, the Spire, Lord of Crowns
@@ -30,6 +33,7 @@ public sealed class AstDraw
     {
         public bool Umbral;
         public bool[] Played = new bool[4];
+        public DateTime DrawnAt;   // (12/22) owner 1.2.2: when the Draw was used (for the Draw icon's cooldown)
     }
 
     private readonly Plugin plugin;
@@ -77,7 +81,7 @@ public sealed class AstDraw
 
             if (id == AstralDrawId || id == UmbralDrawId)
             {
-                this.hands[m.EntityId] = new Hand { Umbral = id == UmbralDrawId };   // a new Draw replaces the hand
+                this.hands[m.EntityId] = new Hand { Umbral = id == UmbralDrawId, DrawnAt = DateTime.UtcNow };   // (12/22) owner 1.2.2: + DrawnAt   // a new Draw replaces the hand
                 return;
             }
 
@@ -109,6 +113,24 @@ public sealed class AstDraw
 
         umbral = false;
         played = new bool[4];
+        return false;
+    }
+
+    /// <summary>(12/22) owner 1.2.2: the last Draw seen for this member and when (false = none seen yet).</summary>
+    public bool TryGetDraw(uint entityId, out bool umbral, out DateTime drawnAt)
+    {
+        lock (this.gate)
+        {
+            if (this.hands.TryGetValue(entityId, out var hand))
+            {
+                umbral = hand.Umbral;
+                drawnAt = hand.DrawnAt;
+                return true;
+            }
+        }
+
+        umbral = false;
+        drawnAt = DateTime.MinValue;
         return false;
     }
 
