@@ -121,11 +121,11 @@ public sealed unsafe class Cooldowns : IDisposable
         if (m == null || !Jobs.Known(m.Job))
             return;
         var skills = this.plugin.Skills.Skills;
-        var s = FindSkill(skills, m, actionId, spellId);
-        if (s == null)
+        // (12/22) owner 1.2.1: one action can start several lines (Tempera Coat starts Tempera Coat and Tempera Grassa)
+        var found = FindSkills(skills, m, actionId, spellId);
+        if (found.Count == 0)
             return;
 
-        var key = m.EntityId + "|" + s.Group;   // (12/22) owner 1.2.0: the member (was casterId; the same except for the Seraph pet)
         var now = DateTime.UtcNow;
         lock (this.gate)
         {
@@ -137,6 +137,16 @@ public sealed unsafe class Cooldowns : IDisposable
                 this.lastSequence[casterId] = sequence;
             }
 
+            foreach (var s in found)   // (12/22) owner 1.2.1: every matching line (was the first one only)
+                this.Start(skills, m, s, now);
+        }
+    }
+
+    // (12/22) owner 1.2.1: the cooldown start of one line, moved out of OnAbility unchanged (called with the gate held)
+    private void Start(List<Skill> skills, Member m, Skill s, DateTime now)
+    {
+        var key = m.EntityId + "|" + s.Group;   // (12/22) owner 1.2.0: the member (was casterId; the same except for the Seraph pet)
+        {
             var shown = VisibleSkill(skills, m, s.Group) ?? s;
             var lvl = LevelOf(m);
             var max = Math.Max(1, shown.ChargesAt(lvl));
@@ -184,25 +194,34 @@ public sealed unsafe class Cooldowns : IDisposable
         return s.Job == Jobs.AbbrOf(m.Job) || s.Job == Jobs.RoleOf(m.Job);
     }
 
-    private Skill? FindSkill(List<Skill> skills, Member m, uint actionId, uint spellId)
+    // (12/22) owner 1.2.1: every line this action starts (was: the first one) - by id first, then by name like before
+    private List<Skill> FindSkills(List<Skill> skills, Member m, uint actionId, uint spellId)
     {
+        var found = new List<Skill>();
         foreach (var s in skills)
         {
             if (SkillFor(m, s) && (s.Ids.Contains(actionId) || (spellId != 0 && s.Ids.Contains(spellId))))
-                return s;
+                found.Add(s);
         }
+
+        if (found.Count > 0)
+            return found;
 
         // by name (for a line without the right id), like the ACT version
         var name = this.plugin.Icons.ActionName(actionId);
         if (name.Length == 0)
-            return null;
+            return found;
         foreach (var s in skills)
         {
-            if (SkillFor(m, s) && s.Name.Equals(name, StringComparison.OrdinalIgnoreCase))
-                return s;
+            // (12/22) owner 1.2.1: a line with "icon N" (Tempera Grassa) is started only by its ids, not by its name
+            if (SkillFor(m, s) && s.IconActionId == 0 && s.Name.Equals(name, StringComparison.OrdinalIgnoreCase))
+            {
+                found.Add(s);
+                break;
+            }
         }
 
-        return null;
+        return found;
     }
 
     /// <summary>The skill of a group that is shown at this member's level (highest learned).</summary>

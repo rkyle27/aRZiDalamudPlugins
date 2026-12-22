@@ -17,11 +17,11 @@ An overlay with one row per party member, showing the job icon and then that mem
 
 - **Tank Invulns:** Hallowed Ground, Holmgang, Living Dead, Superbolide.
 - **Tank Mitigations** (skills a tank can put on another member): Cover, Intervention, Nascent Flash, Oblation, The Blackest Night, Heart of Stone / Heart of Corundum, Equilibrium, Aurora.
-- **Personal mitigation** (tanks and DPS, for themselves): Rampart, Sentinel / Guardian, Bulwark, Vengeance / Damnation, Shadow Wall / Shadowed Vigil, Nebula / Great Nebula, Riddle of Earth, Shade Shift, Arcane Crest, Third Eye / Tengentsu, Manaward, Radiant Aegis, Tempera Coat and more.
-- **Party mitigation:** Reprisal, Feint, Addle, Divine Veil, Passage of Arms, Shake It Off, Dark Missionary, Heart of Light, Temperance, Sacred Soil, Expedient, Collective Unconscious, Neutral Sect, Kerachole, Holos, Troubadour, Tactician, Shield Samba, Magick Barrier, Mantra, Nature's Minne, Curing Waltz and more.
+- **Personal mitigation** (tanks and DPS, for themselves): Sentinel / Guardian, Bulwark, Vengeance / Damnation, Shadow Wall / Shadowed Vigil, Nebula / Great Nebula, Riddle of Earth, Shade Shift, Arcane Crest, Third Eye / Tengentsu, Manaward, Radiant Aegis, Tempera Coat and more.
+- **Party mitigation:** Divine Veil, Passage of Arms, Shake It Off, Dark Missionary, Heart of Light, Temperance, Sacred Soil, Expedient, Collective Unconscious, Neutral Sect, Kerachole, Holos, Summon Seraph (shows Consolation while Seraph is out), Tempera Grassa (its cooldown starts with Tempera Coat), Troubadour, Tactician, Shield Samba, Magick Barrier, Mantra, Nature's Minne, Curing Waltz and more.
 - **Healer cooldowns** (White Mage, Scholar, Astrologian, Sage): Benediction, Excogitation, Essential Dignity, Pneuma, Thin Air, Lightspeed and more.
 - **Party buffs:** Brotherhood, Battle Litany, Chain Stratagem, Divination, Searing Light, Technical Step, Devilment, Starry Muse and more.
-- **Role Actions:** Arm's Length, Surecast, Swiftcast, Provoke, Shirk, Interject, Rescue, Second Wind, Bloodbath, True North, Head Graze, Lucid Dreaming, and (off until you turn them on in **Skills per job**) Low Blow, Leg Sweep, Leg Graze, Foot Graze, Peloton, Sleep, Repose, Esuna.
+- **Role Actions:** Rampart, Reprisal, Feint, Addle, Arm's Length, Surecast, Swiftcast, Provoke, Shirk, Interject, Rescue, Second Wind, Bloodbath, True North, Head Graze, Lucid Dreaming, and (off until you turn them on in **Skills per job**) Low Blow, Leg Sweep, Leg Graze, Foot Graze, Peloton, Sleep, Repose, Esuna.
 - **AST Draw:** for every Astrologian, the cards of their last Astral Draw or Umbral Draw (the Balance, the Arrow, the Spire and Lord of Crowns, or the Spear, the Bole, the Ewer and Lady of Crowns). Cards have no cooldown; a card turns grey when it is played. A new Draw shows the new cards. Nothing is shown for an Astrologian until their first Draw is seen.
 - **DNC Standard Step:** the Dancer's Standard Step cooldown (Finishing Move starts it too).
 
@@ -32,7 +32,6 @@ Some icons change for a short time after they are used, like the game's own butt
 - **Summon Seraph** shows **Consolation** for 22 seconds (while Seraph is out), with its charges counting down 2, 1, 0 as Consolation is used. At 0 the icon is grey.
 - **Temperance** shows **Divine Caress** for 30 seconds, or until Divine Caress is used (level 100).
 - **Neutral Sect** shows **Sun Sign** for 30 seconds, or until Sun Sign is used (level 100).
-- **Tempera Coat** shows **Tempera Grassa** for 10 seconds, or until Tempera Grassa is used (level 88).
 - After **Summon Seraph**, for Seraph's 22 seconds, **Whispering Dawn** shows **Angel's Whisper** and **Fey Illumination** shows **Seraphic Illumination**. These are the same buttons, so their own cooldown keeps showing on them.
 
 Party Cooldowns works in every duty. It reads the party, the party list order, jobs and levels from the game. Icons come from the game's own files.
