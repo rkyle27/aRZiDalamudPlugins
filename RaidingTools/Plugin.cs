@@ -45,6 +45,7 @@ public sealed class Plugin : IDalamudPlugin
         this.Icons = new Icons();
         this.TestParty = new TestParty(this.Configuration);   // (12/22) owner: preview reads its level / jobs from the settings
         this.Swaps = new Swaps(this);   // (12/17) owner: icon swaps
+        this.AstDraw = new AstDraw(this);   // (12/22) owner 1.2.0: AST Draw cards (before Cooldowns: its hook calls it)
         this.Cooldowns = new Cooldowns(this);
 
         // (12/17) owner: hit labels (from Damage Style)
@@ -54,9 +55,13 @@ public sealed class Plugin : IDalamudPlugin
         this.Ready = new ReadyCheck(this);   // (12/22) owner: "Ready" page
 
         this.Overlay = new OverlayWindow(this);
+        this.Mudra = new MudraWindow(this);   // (12/22) owner 1.2.0: "Mudra Helper"
+        this.JobSkills = new JobSkillsWindow(this);   // (12/22) owner 1.2.0: "Skills per job" window
         this.configWindow = new ConfigWindow(this);
         this.windowSystem.AddWindow(this.Overlay);
         this.windowSystem.AddWindow(this.configWindow);
+        this.windowSystem.AddWindow(this.Mudra);   // (12/22) owner 1.2.0
+        this.windowSystem.AddWindow(this.JobSkills);   // (12/22) owner 1.2.0
 
         Services.CommandManager.AddHandler(CommandName, new CommandInfo(this.OnCommand)
         {
@@ -82,6 +87,12 @@ public sealed class Plugin : IDalamudPlugin
     public Cooldowns Cooldowns { get; }
 
     public Swaps Swaps { get; }
+
+    public AstDraw AstDraw { get; }   // (12/22) owner 1.2.0
+
+    public MudraWindow Mudra { get; }   // (12/22) owner 1.2.0: "Mudra Helper"
+
+    public JobSkillsWindow JobSkills { get; }   // (12/22) owner 1.2.0: "Skills per job" window
 
     public HitLog HitLog { get; }
 
@@ -132,6 +143,7 @@ public sealed class Plugin : IDalamudPlugin
         }
 
         this.Overlay.IsOpen = c.ShowOverlay;
+        this.Mudra.IsOpen = c.MudraShowOverlay;   // (12/22) owner 1.2.0: Mudra Helper's own "Show overlay"
         this.windowSystem.Draw();
     }
 

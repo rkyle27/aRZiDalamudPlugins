@@ -1,11 +1,11 @@
 # Terms of Use for Raiding Tools
 
-**Effective date: December 17, 2026**
+**Effective date: December 22, 2026**
 
 By installing or using Raiding Tools, you agree to these Terms. If you do not agree, please do not install it, or remove it in `/xlplugins`.
 
 ## 1. The plugin
-Raiding Tools is a free Dalamud plugin for FINAL FANTASY XIV made by aRZi as a personal fan project. It shows your party members' important cooldowns in an overlay on your screen, and adds critical / direct hit labels to the game's flying damage numbers on your screen. It is provided **"as is" and "as available"**, without warranties of any kind.
+Raiding Tools is a free Dalamud plugin for FINAL FANTASY XIV made by aRZi as a personal fan project. It shows your party members' important cooldowns in an overlay on your screen, adds critical / direct hit labels to the game's flying damage numbers on your screen, and shows your own Ninja's mudra combinations in an overlay on your screen. It is provided **"as is" and "as available"**, without warranties of any kind.
 
 ## 2. Open source (GNU AGPL-3.0)
 The source code is public under the GNU Affero General Public License v3.0 ([LICENSE](../LICENSE)). You may view, copy and modify it under that license. If you share a modified version, you must share its source code under the same license.

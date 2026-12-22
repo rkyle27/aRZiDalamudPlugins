@@ -67,6 +67,18 @@ public sealed class LevelPos
     public int Y { get; set; }
 }
 
+/// <summary>(12/22) owner 1.2.0: "setting for each job on what skill to show on what "Show these" section the skill will show" -
+/// one job's change to one built-in skill (a "replaces" chain counts as one skill: <see cref="Skill"/> = the chain's first name).
+/// Only differences from the built-in list are saved; null = as the built-in list.</summary>
+[Serializable]
+public sealed class SkillOverride
+{
+    public string Job { get; set; } = string.Empty;
+    public string Skill { get; set; } = string.Empty;
+    public bool? Show { get; set; }
+    public string? Section { get; set; }
+}
+
 /// <summary>(12/06) All settings, saved by Dalamud. Same settings as the ACT version's tab.
 /// (12/17) owner: Raiding Tools = Party Cooldowns' settings + Damage Style's hit label settings (DamageInfo things removed).</summary>
 [Serializable]
@@ -113,12 +125,40 @@ public sealed class Configuration : IPluginConfiguration
     public int RowSpacing { get; set; } = 4;
 
     // ---- groups (the skill file's categories) ----
+    // (12/22) owner 1.2.0: these 6 are the 1.1.x boxes, kept only so old settings load; Normalize carries them over once
+    // into SectionsOff (Version 2). The sections are SectionOrder / SectionsOff below.
     public bool ShowTank { get; set; } = true;
     public bool ShowParty { get; set; } = true;
     public bool ShowHeal { get; set; } = true;
     public bool ShowBuff { get; set; } = true;
     public bool ShowShield { get; set; } = true;
     public bool ShowUtility { get; set; } = true;
+
+    // ---- (12/22) owner 1.2.0: "Show these" sections: order (top = left-most icons) and the unticked ones ----
+    public List<string> SectionOrder { get; set; } = new();
+    public List<string> SectionsOff { get; set; } = new();
+
+    // (12/22) owner 1.2.0: "Skills per job" window - only the changes from the built-in list
+    public List<SkillOverride> SkillOverrides { get; set; } = new();
+
+    // ---- (12/22) owner 1.2.0: "Mudra Helper" page (same look options as Party Cooldowns, its own values) ----
+    public bool MudraShowOverlay { get; set; }
+    public bool MudraLocked { get; set; }
+    public bool MudraPreview { get; set; }
+    public int MudraPreviewLevel { get; set; } = 100;
+    public bool MudraOnlyInDuty { get; set; }
+    public bool MudraOnlyInCombat { get; set; }
+    public int MudraPosX { get; set; } = 300;
+    public int MudraPosY { get; set; } = 300;
+    public int MudraBgOpacity { get; set; } = 45;
+    public int MudraIconOpacity { get; set; } = 100;
+    public int MudraIconSize { get; set; } = 36;
+    public int MudraSpacing { get; set; } = 3;
+    public int MudraRowSpacing { get; set; } = 4;
+
+    /// <summary>(12/22) owner 1.2.0: levels in the Mudra Helper's preview level box (the levels where a new Ninjutsu
+    /// comes, then every 10).</summary>
+    public static readonly int[] MudraPreviewLevels = { 30, 35, 45, 50, 60, 70, 80, 90, 100 };
 
     // ---- order ----
     public bool OrderByRole { get; set; }
@@ -189,28 +229,48 @@ public sealed class Configuration : IPluginConfiguration
         return this.LevelPositions[this.LevelPositions.Count - 1];
     }
 
-    public bool CategoryOn(string category) => category switch
-    {
-        "tank" => this.ShowTank,
-        "party" => this.ShowParty,
-        "heal" => this.ShowHeal,
-        "buff" => this.ShowBuff,
-        "shield" => this.ShowShield,
-        "utility" => this.ShowUtility,
-        _ => true,
-    };
+    // (12/22) owner 1.2.0: a section's box in "Show these" (the sections replace the 6 old boxes)
+    public bool CategoryOn(string category) => !this.SectionsOff.Contains(category);
 
     public void SetCategory(string category, bool on)
     {
-        switch (category)
+        this.SectionsOff.Remove(category);
+        if (!on)
+            this.SectionsOff.Add(category);
+    }
+
+    /// <summary>(12/22) owner 1.2.0: this job's saved change to a skill (group = the chain's first name), or null.</summary>
+    public SkillOverride? OverrideFor(string job, string group)
+    {
+        foreach (var o in this.SkillOverrides)
         {
-            case "tank": this.ShowTank = on; break;
-            case "party": this.ShowParty = on; break;
-            case "heal": this.ShowHeal = on; break;
-            case "buff": this.ShowBuff = on; break;
-            case "shield": this.ShowShield = on; break;
-            case "utility": this.ShowUtility = on; break;
+            if (o.Job == job && o.Skill == group)
+                return o;
         }
+
+        return null;
+    }
+
+    /// <summary>(12/22) owner 1.2.0: the section a job's skill is shown in (its own choice, else the built-in list's).</summary>
+    public string SectionOf(string job, Skill s) => this.OverrideFor(job, s.Group)?.Section ?? s.Category;
+
+    /// <summary>(12/22) owner 1.2.0: whether a job's skill is ticked (its own choice, else the built-in list's "off").</summary>
+    public bool SkillShown(string job, Skill s) => this.OverrideFor(job, s.Group)?.Show ?? !s.DefaultOff;
+
+    /// <summary>(12/22) owner 1.2.0: saves a job's choice for a skill; a value equal to the built-in list is not kept.</summary>
+    public void SetOverride(string job, Skill s, bool show, string section)
+    {
+        var o = this.OverrideFor(job, s.Group);
+        if (o == null)
+        {
+            o = new SkillOverride { Job = job, Skill = s.Group };
+            this.SkillOverrides.Add(o);
+        }
+
+        o.Show = show == !s.DefaultOff ? null : show;
+        o.Section = section == s.Category ? null : section;
+        if (o.Show == null && o.Section == null)
+            this.SkillOverrides.Remove(o);
     }
 
     /// <summary>Same checks as the ACT version's settings loader: values in range, orders hold exactly the known items.</summary>
@@ -253,6 +313,53 @@ public sealed class Configuration : IPluginConfiguration
         this.PreviewJobs = jobs;
         this.ReadyHeader ??= string.Empty;
         this.ReadySound = Math.Clamp(this.ReadySound, 0, 16);
+
+        // (12/22) owner 1.2.0: the old 6 boxes carried over once: utility -> Role Actions, party -> Party mitigation,
+        // heal -> Healer cooldowns, buff -> Party buffs, tank -> Tank Invulns + Tank Mitigations + Personal mitigation,
+        // shield -> Personal mitigation (on if tank or shield was on); AST Draw / DNC Standard Step on.
+        this.SectionsOff ??= new List<string>();
+        if (this.Version < 2)
+        {
+            var off = new List<string>();
+            if (!this.ShowTank)
+            {
+                off.Add("invuln");
+                off.Add("tankmit");
+            }
+
+            if (!this.ShowTank && !this.ShowShield)
+                off.Add("personal");
+            if (!this.ShowParty)
+                off.Add("partymit");
+            if (!this.ShowHeal)
+                off.Add("healer");
+            if (!this.ShowBuff)
+                off.Add("buff");
+            if (!this.ShowUtility)
+                off.Add("role");
+            this.SectionsOff = off;
+            this.Version = 2;
+        }
+
+        if (!SameItems(this.SectionOrder, SkillList.Categories))
+            this.SectionOrder = SkillList.Categories.ToList();
+        this.SectionsOff = this.SectionsOff.Where(SkillList.Categories.Contains).Distinct().ToList();
+        this.SkillOverrides ??= new List<SkillOverride>();
+        this.SkillOverrides = this.SkillOverrides.Where(o => o != null && !string.IsNullOrEmpty(o.Job) && !string.IsNullOrEmpty(o.Skill)).ToList();
+        foreach (var o in this.SkillOverrides)
+        {
+            if (o.Section != null && !SkillList.Categories.Contains(o.Section))
+                o.Section = null;
+        }
+
+        // (12/22) owner 1.2.0: Mudra Helper look (same ranges as Party Cooldowns)
+        if (!MudraPreviewLevels.Contains(this.MudraPreviewLevel))
+            this.MudraPreviewLevel = 100;
+        this.MudraBgOpacity = Math.Clamp(this.MudraBgOpacity, 0, 100);
+        this.MudraIconOpacity = Math.Clamp(this.MudraIconOpacity, 10, 100);
+        this.MudraIconSize = Math.Clamp(this.MudraIconSize, 16, 96);
+        this.MudraSpacing = Math.Clamp(this.MudraSpacing, 0, 40);
+        this.MudraRowSpacing = Math.Clamp(this.MudraRowSpacing, 0, 40);
     }
 
     private static bool SameItems(List<string>? list, string[] known) =>

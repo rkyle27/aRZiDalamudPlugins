@@ -72,6 +72,7 @@ public sealed unsafe class Cooldowns : IDisposable
         }
 
         this.plugin.Swaps.Reset();   // (12/17) owner: icon swaps start fresh with the cooldowns
+        this.plugin.AstDraw.Reset();   // (12/22) owner 1.2.0: AST Draw cards start fresh too
     }
 
     private void OnTerritoryChanged(uint territory) => this.Reset();
@@ -104,8 +105,19 @@ public sealed unsafe class Cooldowns : IDisposable
         // (12/17) owner: icon swaps (Summon Seraph -> Consolation, Temperance -> Divine Caress, Neutral Sect -> Sun Sign).
         // Checked first: Consolation comes from the Seraph pet (not a party member) and the swapped skills are not in the list.
         this.plugin.Swaps.OnAbility(casterId, actionId, spellId, sequence);
+        this.plugin.AstDraw.OnAbility(casterId, actionId, spellId, sequence);   // (12/22) owner 1.2.0: AST Draw cards
 
         var m = this.plugin.Party.Find(casterId);
+
+        // (12/22) owner 1.2.0: Angel's Whisper (16550) / Seraphic Illumination (16551) come from the Seraph pet: they count
+        // for its owner's Whispering Dawn / Fey Illumination (only these two pet actions, so faerie actions start nothing).
+        if (m == null && (actionId is 16550 or 16551 || spellId is 16550 or 16551))
+        {
+            var pet = Services.ObjectTable.SearchByEntityId(casterId);
+            if (pet != null && pet.OwnerId != 0)
+                m = this.plugin.Party.Find(pet.OwnerId);
+        }
+
         if (m == null || !Jobs.Known(m.Job))
             return;
         var skills = this.plugin.Skills.Skills;
@@ -113,7 +125,7 @@ public sealed unsafe class Cooldowns : IDisposable
         if (s == null)
             return;
 
-        var key = casterId + "|" + s.Group;
+        var key = m.EntityId + "|" + s.Group;   // (12/22) owner 1.2.0: the member (was casterId; the same except for the Seraph pet)
         var now = DateTime.UtcNow;
         lock (this.gate)
         {

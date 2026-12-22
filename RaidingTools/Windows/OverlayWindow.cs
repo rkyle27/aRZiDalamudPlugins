@@ -278,17 +278,25 @@ public sealed class OverlayWindow : Window
             x += s + (c.Spacing * 2) + 2;
 
             var doneGroups = new HashSet<string>();
-            foreach (var sk in skills)
+            var job = Jobs.AbbrOf(m.Job);   // (12/22) owner 1.2.0: per-job skill choices
+            // (12/22) owner 1.2.0: "Show these" order: section by section (top of the list = left), file order inside a section
+            foreach (var (section, sk) in Ordered(c, skills))
             {
-                if (!Cooldowns.SkillFor(m, sk))
+                if (sk == null)
+                {
+                    x = this.AddAstCards(list, m, lvl, x, y, s);   // (12/22) owner 1.2.0: the AST Draw section
                     continue;
-                if (!c.CategoryOn(sk.Category))
+                }
+
+                if (!Cooldowns.SkillFor(m, sk))
                     continue;
                 if (doneGroups.Contains(sk.Group))
                     continue;
                 var vis = Cooldowns.VisibleSkill(skills, m, sk.Group);
                 if (vis == null)
                     continue;   // not learned at this level
+                if (c.SectionOf(job, vis) != section || !c.SkillShown(job, vis))
+                    continue;   // (12/22) owner 1.2.0: in another section / unticked for this job (was: its category's box)
                 doneGroups.Add(sk.Group);
 
                 var d = new DrawIcon
@@ -329,6 +337,67 @@ public sealed class OverlayWindow : Window
 
         size = list.Count == 0 ? Vector2.Zero : new Vector2(Math.Max(maxW, s), y - c.RowSpacing);
         return list;
+    }
+
+    /// <summary>(12/22) owner 1.2.0: the ticked sections in the saved order, each with its skills in file order;
+    /// the AST Draw section is one entry with no skill (its cards are added by <see cref="AddAstCards"/>).</summary>
+    private static IEnumerable<(string Section, Skill? Skill)> Ordered(Configuration c, List<Skill> skills)
+    {
+        foreach (var section in c.SectionOrder)
+        {
+            if (!c.CategoryOn(section))
+                continue;
+            if (section == "astdraw")
+            {
+                yield return (section, null);
+                continue;
+            }
+
+            foreach (var sk in skills)
+                yield return (section, sk);
+        }
+    }
+
+    /// <summary>(12/22) owner 1.2.0: "AST Draw": an AST's cards from their last Astral / Umbral Draw, no cooldown, a played
+    /// card grey. Nothing before their first Draw. The test party shows an Astral Draw with the Arrow played.</summary>
+    private float AddAstCards(List<DrawIcon> list, Member m, int lvl, float x, float y, float s)
+    {
+        var c = this.config;
+        if (Jobs.AbbrOf(m.Job) != "AST" || lvl < AstDraw.DrawLevel)
+            return x;
+        bool umbral;
+        bool[] played;
+        if (c.TestParty)
+        {
+            umbral = false;
+            played = new[] { false, true, false, false };
+        }
+        else if (!this.plugin.AstDraw.TryGetHand(m.EntityId, out umbral, out played))
+        {
+            return x;
+        }
+
+        var first = m.Name.IndexOf(' ') > 0 ? m.Name[..m.Name.IndexOf(' ')] : m.Name;
+        var count = lvl >= AstDraw.CrownLevel ? 4 : 3;
+        for (var i = 0; i < count; i++)
+        {
+            var id = AstDraw.CardId(umbral, i);
+            var name = this.plugin.Icons.ActionName(id);
+            list.Add(new DrawIcon
+            {
+                Pos = new Vector2(x, y),
+                Size = s,
+                IconId = this.plugin.Icons.ActionIcon(id),
+                Label = name,
+                MaxCharges = 1,
+                Available = played[i] ? 0 : 1,   // played = grey, no sweep, no seconds
+                Tip = name + " - " + first + "\n" + (played[i] ? "Played" : "In hand") +
+                      "   (" + (umbral ? "Umbral Draw" : "Astral Draw") + ")",
+            });
+            x += s + c.Spacing;
+        }
+
+        return x;
     }
 
     private static string Secs(double s)
