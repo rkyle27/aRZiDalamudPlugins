@@ -24,6 +24,9 @@ public sealed class Skill
     /// <summary>(12/22) owner 1.2.0: "off" in the extras = not shown by default (new role actions, owner: "default unticked").</summary>
     public bool DefaultOff;
 
+    /// <summary>(12/22) owner 1.2.1: "icon N" in the extras = show this action's icon (the ids only start the cooldown); 0 = first id.</summary>
+    public uint IconActionId;
+
     public int ChargesAt(int level)
     {
         var c = 1;
@@ -232,12 +235,22 @@ public sealed class SkillList
                 continue;
             }
 
+            // (12/22) owner 1.2.1: "icon N" = the icon shown (e.g. Tempera Grassa, started by Tempera Coat)
+            if (o == "icon")
+            {
+                if (k + 1 >= w.Length || !uint.TryParse(w[k + 1], NumberStyles.Integer, CultureInfo.InvariantCulture, out var iconId))
+                    return false;
+                s.IconActionId = iconId;
+                k += 2;
+                continue;
+            }
+
             if (o == "replaces")
             {
                 k++;
                 var nm = new List<string>();
                 // (12/22) owner 1.2.0: "off" also ends the name
-                while (k < w.Length && w[k].ToLowerInvariant() != "charges" && w[k].ToLowerInvariant() != "recast" && w[k].ToLowerInvariant() != "off")
+                while (k < w.Length && w[k].ToLowerInvariant() != "charges" && w[k].ToLowerInvariant() != "recast" && w[k].ToLowerInvariant() != "off" && w[k].ToLowerInvariant() != "icon")
                 {
                     nm.Add(w[k]);
                     k++;

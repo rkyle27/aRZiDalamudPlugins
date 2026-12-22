@@ -25,6 +25,7 @@
 #    replaces Sentinel   this skill takes the place of that one from its level up
 #                        (only one of the two is shown; using either starts the cooldown)
 #    off                 (12/22) owner 1.2.0: not shown by default (can be turned on per job in "Skills per job")
+#    icon 34686          (12/22) owner 1.2.1: show this action's icon (the ids only start the cooldown)
 #
 #  Checked against the game data (XIVAPI, Dawntrail) on 2026-12-06 (the 12/06 additions too).
 #  (12/17) owner: Low Blow, Esuna, Lustrate, Consolation, Divine Caress, Sun Sign and Kardia removed;
@@ -33,13 +34,13 @@
 # ============================================================================
 
 # ---------------- Role actions ----------------
-TANK    | personal | Rampart              | 7531        | 8  | 90
-TANK    | partymit | Reprisal             | 7535        | 22 | 60
+TANK    | role     | Rampart              | 7531        | 8  | 90
+TANK    | role     | Reprisal             | 7535        | 22 | 60
 TANK    | role    | Arm's Length         | 7548        | 32 | 120
-MELEE   | partymit | Feint                | 7549        | 22 | 90
+MELEE   | role     | Feint                | 7549        | 22 | 90
 MELEE   | role    | Arm's Length         | 7548        | 32 | 120
 RANGED  | role    | Arm's Length         | 7548        | 32 | 120
-CASTER  | partymit | Addle                | 7560        | 8  | 90
+CASTER  | role     | Addle                | 7560        | 8  | 90
 CASTER  | role    | Surecast             | 7559        | 44 | 120
 HEALER  | role    | Surecast             | 7559        | 44 | 120
 HEALER  | role    | Swiftcast            | 7561        | 18 | 60   | recast 40@94
@@ -131,7 +132,8 @@ SCH     | healer  | Dissipation          | 3587        | 60 | 180
 SCH     | healer  | Excogitation         | 7434        | 62 | 45
 SCH     | healer  | Recitation           | 16542       | 74 | 90
 SCH     | healer  | Fey Blessing         | 16543       | 76 | 60
-SCH     | healer  | Summon Seraph        | 16545       | 80 | 120
+# (12/22) owner 1.2.1: Summon Seraph to Party mitigation - its icon shows Consolation (heal + barrier for the party) while Seraph is out
+SCH     | partymit | Summon Seraph       | 16545       | 80 | 120
 SCH     | healer  | Protraction          | 25867       | 86 | 60
 SCH     | partymit | Expedient            | 25868       | 90 | 120
 SCH     | healer  | Seraphism            | 37014       | 100| 180
@@ -209,3 +211,6 @@ RDM     | buff    | Embolden             | 7520        | 58 | 120
 RDM     | partymit | Magick Barrier       | 25857       | 86 | 120
 PCT     | buff    | Starry Muse          | 34675,35349 | 70 | 120
 PCT     | personal | Tempera Coat         | 34685       | 10 | 120
+# (12/22) owner 1.2.1: "make sure there is not skill or any icon on wrong section" - Tempera Grassa (party barrier) is its own icon in
+#   Party mitigation instead of a swap on Tempera Coat (Personal mitigation); Tempera Coat starts it (Grassa is only usable after Coat)
+PCT     | partymit | Tempera Grassa      | 34685       | 88 | 120  | icon 34686

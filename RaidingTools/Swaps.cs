@@ -14,8 +14,7 @@ namespace RaidingTools;
 ///  - (12/22) owner 1.2.0: "Whispering Dawn And Fey Illuminasion change icon when SCH Used Summon Seraph" - for Seraph's
 ///    22 s the Whispering Dawn icon shows Angel's Whisper and Fey Illumination shows Seraphic Illumination. Same button and
 ///    same recast, so the base skill's cooldown keeps showing on the swapped icon (only icon / name change).
-///  - (12/22) owner 1.2.0: "tempera grassa?" - PCT Tempera Coat -> Tempera Grassa for 10 s (Tempera Coat's shield) or until
-///    Tempera Grassa is used (only from Tempera Grassa's level, 88).
+///  - (12/22) owner 1.2.1: Tempera Grassa is no longer a swap (its own line in Party mitigation).
 /// Hard-coded table (my choice, accepted): the skill list file and its parser stay as they were.
 /// Not shown on the test party. Cleared with the cooldowns on a zone change, wipe or duty restart.
 /// </summary>
@@ -61,8 +60,8 @@ public sealed class Swaps
         new() { Job = "SCH", TriggerId = 16545, BaseId = 16537, ShowName = "Angel's Whisper", ShowId = 16550, Seconds = 22, Level = 80, KeepCooldown = true },
         new() { Job = "SCH", TriggerId = 16545, BaseId = 16538, ShowName = "Seraphic Illumination", ShowId = 16551, Seconds = 22, Level = 80, KeepCooldown = true },
 
-        // (12/22) owner 1.2.0: Tempera Coat -> Tempera Grassa
-        new() { Job = "PCT", BaseId = 34685, ShowName = "Tempera Grassa", ShowId = 34686, UseIds = new uint[] { 34686 }, Seconds = 10, Level = 88 },
+        // (12/22) owner 1.2.1: the Tempera Coat -> Tempera Grassa swap is removed: Tempera Grassa is its own line in Party
+        // mitigation ("make sure there is not skill or any icon on wrong section")
     };
 
     private readonly Plugin plugin;

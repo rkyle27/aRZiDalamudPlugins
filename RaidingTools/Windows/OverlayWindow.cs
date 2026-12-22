@@ -303,7 +303,7 @@ public sealed class OverlayWindow : Window
                 {
                     Pos = new Vector2(x, y),
                     Size = s,
-                    IconId = vis.Ids.Count > 0 ? this.plugin.Icons.ActionIcon(vis.Ids[0]) : 0,
+                    IconId = vis.IconActionId != 0 ? this.plugin.Icons.ActionIcon(vis.IconActionId) : vis.Ids.Count > 0 ? this.plugin.Icons.ActionIcon(vis.Ids[0]) : 0,   // (12/22) owner 1.2.1: "icon N"
                     Label = vis.Name,
                     MaxCharges = Math.Max(1, vis.ChargesAt(lvl)),
                 };
