@@ -91,8 +91,7 @@ public sealed class ConfigWindow : Window
         ImGui.TextWrapped("Party Cooldowns - icons with cooldown sweep for every party member");
         ImGui.TextDisabled("Party members shown: " + this.plugin.Overlay.BuildRowsMembers().Count +
                            (this.plugin.Cooldowns.Active ? string.Empty : "   |   skill use detection is off (the game may have changed)"));
-        ImGui.TextDisabled("Skill list: " + this.plugin.Skills.FilePath);
-        ImGui.TextDisabled("   (" + this.plugin.Skills.Message + ")");
+        // (12/22 12:30) owner 1.1.1: skill list path / "skills loaded" lines removed (the list is built in)
         ImGui.Separator();
 
         // ---- overlay ----
@@ -114,9 +113,7 @@ public sealed class ConfigWindow : Window
 
         if (ImGui.Button("Reset overlay position"))
             this.plugin.Overlay.ResetPosition();
-        ImGui.SameLine();
-        if (ImGui.Button("Open skill list"))
-            this.plugin.Skills.OpenInEditor();
+        // (12/22 12:30) owner 1.1.1: "Open skill list" button removed ("i dont need skill list editable by user")
         ImGui.Separator();
 
         this.DrawLevelPositions();   // (12/22) owner: "Setting section for window location per levels"

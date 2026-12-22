@@ -11,9 +11,8 @@ Raiding Tools **uses no network at all**. It sends nothing anywhere and download
 | What | Where | Why |
 |---|---|---|
 | Your settings (overlay positions per level, lock, transparency, sizes, groups, order, shortcuts, preview level and jobs; hit label texts, colors and on/off choices; Ready page choices, header message and sound) | Dalamud's plugin config file for Raiding Tools | So your settings are kept between game sessions |
-| The skill list (`RaidingTools_Skills.txt`) | The plugin's config folder | The list of skills to show, which you can edit |
 
-You can delete both at any time: remove the plugin in `/xlplugins`, or delete the Raiding Tools config file and folder.
+You can delete it at any time: remove the plugin in `/xlplugins`, or delete the Raiding Tools config file and folder.
 
 ## 3. What it reads while the game runs
 - **Your party:** members' names, jobs and levels, and the order of the in-game party list, to draw one row per member.
@@ -26,7 +25,7 @@ You can delete both at any time: remove the plugin in `/xlplugins`, or delete th
 - **Party members' statuses** (tank stance, Kardia, Closed Position, Well Fed) and whether a **ready check** or **countdown** has started, for the Ready page. Its results are shown with the game's own `/echo` command, only in your own chat.
 - **Your old Party Cooldowns and Damage Style settings files** (in Dalamud's plugin config folder), once, the first time Raiding Tools starts, to copy your settings.
 
-All of this is read in your own game client and kept only in memory while the game runs. Names are shown only in the overlay's tooltips and in the Ready page's /echo lines, on your own screen. Nothing is saved (other than your settings and the skill list above) and nothing is sent anywhere. Raiding Tools does not read chat, inventories, other players' profiles or anything else.
+All of this is read in your own game client and kept only in memory while the game runs. Names are shown only in the overlay's tooltips and in the Ready page's /echo lines, on your own screen. Nothing is saved (other than your settings above) and nothing is sent anywhere. Raiding Tools does not read chat, inventories, other players' profiles or anything else.
 
 ## 4. Children
 Raiding Tools collects no personal data from anyone, including children.

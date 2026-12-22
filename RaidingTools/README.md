@@ -62,7 +62,6 @@ Settings on this page:
   - **Preview level** (50, 60, 70, 80, 90, 100, 110) and **Preview jobs** (one per member) choose what the test party shows, so you can check each job's skills at that level. The test party uses (and is dragged into) that level's window position.
 - **Only show inside duties** / **Only show during combat:** hide the overlay outside duties, or out of combat. Both ticked = only in combat inside a duty. Cooldowns keep counting while it is hidden; the test party always shows.
 - **Reset overlay position** moves the overlay to the top-left of the screen (only the window position of the level in use).
-- **Open skill list** opens `RaidingTools_Skills.txt` in Notepad (see below).
 - **Window position per level:** a saved overlay position (X and Y) for each level 50, 60, 70, 80, 90, 100 and 110. The level in use is your own (synced) level rounded up to the next 10: level 71-80 uses 80, 51-60 uses 60, 50 and below uses 50. The overlay moves there when your level changes (for example in a level 70 duty). Dragging the overlay saves to the level in use, marked **(in use)**. You can also type X and Y.
 - **Background transparency** and **Icon transparency:** left = see-through, right = solid.
 - **Icon size**, **Icon spacing** and **Row spacing** in pixels.
@@ -104,10 +103,7 @@ Each member's level comes from the game. In duties this is the synced level, so 
 
 ## Skill list
 
-The skills are in `RaidingTools_Skills.txt`, one skill per line. The top of the file explains every column. Put `#` at the start of a line to hide that skill.
-
-- The file is in the plugin's config folder (the settings window shows the full path). The plugin puts its built-in list there the first time it starts, and **every plugin update replaces it with the new list**, so new skills arrive by themselves. Your own edits last until the next update.
-- Saving the file reloads it by itself. The settings window shows how many skills were loaded, and any line it could not read.
+The skill list is built into the plugin and updates with it.
 
 ## Cooldown resets
 

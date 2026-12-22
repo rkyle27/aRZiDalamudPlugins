@@ -17,7 +17,7 @@ Dalamud plugins are third-party tools. Square Enix's FINAL FANTASY XIV User Agre
 Do not use Raiding Tools, or a modified version of it, to break the law, to harass other players, or to harm other people's computers or accounts.
 
 ## 5. Accuracy
-Cooldowns start when the game reports that a party member used a skill. Recast times, charges and levels come from the skill list (`RaidingTools_Skills.txt`), which you can edit. They can be wrong, above all after a game patch that changes skills, and the plugin can't know about skills used before you entered a zone. After a game patch, some parts may stop working or show the wrong thing until the plugin is updated.
+Cooldowns start when the game reports that a party member used a skill. Recast times, charges and levels come from the skill list built into the plugin. They can be wrong, above all after a game patch that changes skills, and the plugin can't know about skills used before you entered a zone. After a game patch, some parts may stop working or show the wrong thing until the plugin is updated.
 
 ## 6. Availability and changes
 Updates are not guaranteed. Features may change or be removed at any time.
