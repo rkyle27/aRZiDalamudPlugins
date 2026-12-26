@@ -12,6 +12,11 @@ public static class Requests
     public const int MaxIds = 100;
     public const int BuyListings = 10;
 
+    public static string DataCenters()
+    {
+        return Site + "/api/v2/data-centers";
+    }
+
     public static string RecentWorld(string world)
     {
         return Site + "/api/v2/extra/stats/most-recently-updated?world=" + Uri.EscapeDataString(world) + "&entries=200";

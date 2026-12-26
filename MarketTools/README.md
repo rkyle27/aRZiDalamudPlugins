@@ -73,6 +73,8 @@ A deal is shown as a chat line that only you can see (with a sound), a popup tha
 
 Only `https://universalis.app`, only `GET` requests, one at a time, and only for the page you have open, the item you point at (after 0.3 seconds) or the Market alert when it is on. Each request holds item IDs and the name of a world, data center or region. Answers are kept for a few minutes so the same thing is not asked again.
 
+Once after each start it also asks which worlds belong to which data center.
+
 Buy & sell and Market alert ask for NQ and HQ listings separately. When the 10 cheapest listings of an item on Buy & sell are all on your home world, that item is asked for once more with all its listings, so a cheaper world is not missed.
 
 ## Privacy and terms

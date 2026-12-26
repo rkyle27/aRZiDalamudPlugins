@@ -5,6 +5,24 @@ namespace MarketTools.Logic;
 /// <summary>(12/26) Turns the answers of Universalis into lists. Text that is not JSON throws (= failed request).</summary>
 public static class Parser
 {
+    /// <summary>All data centers with their region and world numbers. One without a name or worlds is left out.</summary>
+    public static List<DataCenter> DataCenters(string text)
+    {
+        var list = new List<DataCenter>();
+        foreach (var row in Json.Parse(text).Items())
+        {
+            var center = new DataCenter();
+            center.Name = row.Get("name").Text();
+            center.Region = row.Get("region").Text();
+            foreach (var world in row.Get("worlds").Items())
+                center.Worlds.Add(world.Int());
+            if (center.Name.Length > 0 && center.Worlds.Count > 0)
+                list.Add(center);
+        }
+
+        return list;
+    }
+
     /// <summary>Most recently updated. A data center's list has a row per item AND world: the newest time per item is kept.</summary>
     public static List<RecentItem> Recent(string text)
     {
