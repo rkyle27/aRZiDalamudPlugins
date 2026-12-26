@@ -28,6 +28,7 @@ public sealed class Plugin : IDalamudPlugin
     private readonly HoverPopup hoverPopup;
     private readonly DealPopups dealPopups;
     private readonly UniversalisClient client;
+    private bool dataCentersSet;
 
     public Plugin(IDalamudPluginInterface pluginInterface)
     {
@@ -40,6 +41,7 @@ public sealed class Plugin : IDalamudPlugin
         this.UpdateClock();
         this.client = new UniversalisClient();
         this.Queue = new RequestQueue(this.client, this.AddLog);
+        this.Centers = new DataCenterList(this.Queue, this.Clock);
         this.Loader = new Loader(this.Queue, this.Clock);
         this.Hover = new HoverPrices(this.Queue, this.Clock, this.GameData.Items);
         this.Alert = new MarketAlert(this.Queue, this.Clock, this.GameData.Items, this.OnDeal, this.AddLog);
@@ -70,6 +72,8 @@ public sealed class Plugin : IDalamudPlugin
 
     public RequestQueue Queue { get; }
 
+    public DataCenterList Centers { get; }
+
     public Loader Loader { get; }
 
     public HoverPrices Hover { get; }
@@ -83,7 +87,7 @@ public sealed class Plugin : IDalamudPlugin
     /// <summary>The log box: what was loaded and what failed (the last 200 lines).</summary>
     public List<string> LogLines { get; } = new();
 
-    /// <summary>The home world, or null while it is not known (not logged in).</summary>
+    /// <summary>The home world, or null while it is not known (not logged in, or the data centers are not loaded yet).</summary>
     public WorldInfo? Home { get; private set; }
 
     /// <summary>The world you are on, or null.</summary>
@@ -147,6 +151,7 @@ public sealed class Plugin : IDalamudPlugin
     private void OnUpdate(IFramework framework)
     {
         this.UpdateClock();
+        this.UpdateDataCenters();
         this.Home = this.GameData.WorldOf(Services.PlayerState.HomeWorld.RowId);
         this.Current = this.GameData.WorldOf(Services.PlayerState.CurrentWorld.RowId);
         this.Queue.Tick(this.Clock.Ms);
@@ -156,6 +161,19 @@ public sealed class Plugin : IDalamudPlugin
         this.Hover.Tick(this.HoveredItem, this.Configuration.HoverEnabled, scope, this.HoverScopeIsWorld ? scope : string.Empty);
 
         this.UpdateAlert();
+    }
+
+    /// <summary>Asks for the data centers when the window is open, or when a logged-in character uses the popup or the alert.</summary>
+    private void UpdateDataCenters()
+    {
+        var c = this.Configuration;
+        var loggedIn = Services.PlayerState.HomeWorld.RowId != 0;
+        this.Centers.Tick(this.mainWindow.IsOpen || (loggedIn && (c.HoverEnabled || c.AlertEnabled)));
+        if (this.Centers.Known() && !this.dataCentersSet)
+        {
+            this.dataCentersSet = true;
+            this.GameData.SetDataCenters(this.Centers.Centers);
+        }
     }
 
     private void UpdateAlert()

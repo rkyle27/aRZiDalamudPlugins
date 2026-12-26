@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Dalamud.Game;
 using Dalamud.Utility;
@@ -13,11 +14,10 @@ public sealed class WorldInfo
 {
     public string Name { get; init; } = string.Empty;
     public string DataCenter { get; init; } = string.Empty;
-    public uint RegionNumber { get; init; }
     public string Region { get; init; } = string.Empty;    // the name in the requests
 }
 
-/// <summary>(12/26) What comes from the game itself: market board items (English names), recipes, worlds and how many of an item you own.</summary>
+/// <summary>(12/26) What comes from the game itself: market board items (English names), recipes, world names and how many of an item you own.</summary>
 public sealed class GameData
 {
     /// <summary>Region number and its name in the requests.</summary>
@@ -41,7 +41,6 @@ public sealed class GameData
     {
         this.LoadItems();
         this.LoadRecipes();
-        this.LoadWorlds();
     }
 
     public ItemList Items { get; } = new();
@@ -52,7 +51,7 @@ public sealed class GameData
     /// <summary>The recipes that make this item (empty = it cannot be crafted).</summary>
     public List<CraftRecipe> RecipesOf(int itemId) => this.recipes.TryGetValue(itemId, out var list) ? list : new List<CraftRecipe>();
 
-    /// <summary>The world with this number, or null (not logged in, or not a public world).</summary>
+    /// <summary>The world with this number, or null (not logged in, not a public world, or the data centers are not loaded yet).</summary>
     public WorldInfo? WorldOf(uint rowId) => this.worlds.TryGetValue(rowId, out var world) ? world : null;
 
     /// <summary>Also knows ingredients that cannot be sold on the market board.</summary>
@@ -149,22 +148,31 @@ public sealed class GameData
         }
     }
 
-    private void LoadWorlds()
+    /// <summary>
+    /// (12/26) v1.0.1: puts every world on the data center that Universalis names for it. The world names still come from the game.
+    /// </summary>
+    public void SetDataCenters(List<DataCenter> list)
     {
-        foreach (var row in Services.DataManager.GetExcelSheet<World>(ClientLanguage.English))
+        this.worlds.Clear();
+        this.DataCenters.Clear();
+        var names = Services.DataManager.GetExcelSheet<World>(ClientLanguage.English);
+        foreach (var center in list)
         {
-            if (!row.IsPublic || row.DataCenter.ValueNullable is not { } center)
-                continue;
-            var region = center.Region.RowId;
-            var name = Clean(row.Name.ExtractText());
-            var centerName = center.Name.ExtractText();
-            if (region < 1 || region >= RegionNames.Length || name.Length == 0 || centerName.Length == 0)
-                continue;
-            this.worlds[row.RowId] = new WorldInfo { Name = name, DataCenter = centerName, RegionNumber = region, Region = RegionNames[region] };
-            if (!this.DataCenters.TryGetValue(region, out var centers))
-                this.DataCenters[region] = centers = new List<string>();
-            if (!centers.Contains(centerName))
-                centers.Add(centerName);
+            var region = Array.IndexOf(RegionNames, center.Region);
+            if (region < 1)
+                continue;   // China and Korea have their own game
+            foreach (var id in center.Worlds)
+            {
+                if (!names.TryGetRow((uint)id, out var row))
+                    continue;
+                var name = Clean(row.Name.ExtractText());
+                if (name.Length > 0)
+                    this.worlds[(uint)id] = new WorldInfo { Name = name, DataCenter = center.Name, Region = center.Region };
+            }
+
+            if (!this.DataCenters.TryGetValue((uint)region, out var centers))
+                this.DataCenters[(uint)region] = centers = new List<string>();
+            centers.Add(center.Name);
         }
     }
 }

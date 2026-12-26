@@ -104,7 +104,9 @@ public sealed class AlertPage
         if (!c.AlertEnabled)
             ImGui.TextDisabled("Off");
         else if (this.plugin.Home == null)
-            ImGui.TextDisabled("Home world unknown. The checks start when you are logged in.");
+            ImGui.TextDisabled(this.plugin.Centers.Known()
+                ? "Home world unknown. The checks start when you are logged in."
+                : "The checks start when the list of data centers is loaded.");
         else if (this.plugin.AlertCenters().Count == 0)
             ImGui.TextDisabled("No data center is ticked.");
         else if (alert.Checking())

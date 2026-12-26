@@ -84,7 +84,7 @@ public sealed class MainWindow : Window
         var home = this.plugin.Home;
         if (home == null)
         {
-            ImGui.TextUnformatted("Home world unknown");
+            ImGui.TextUnformatted(this.NoHomeText());
         }
         else
         {
@@ -103,6 +103,15 @@ public sealed class MainWindow : Window
             ImGui.SameLine();
             ImGui.TextDisabled($"   loading... ({pending} {(pending == 1 ? "request" : "requests")} waiting)");
         }
+    }
+
+    private string NoHomeText()
+    {
+        if (this.plugin.Centers.Known())
+            return "Home world unknown";
+        return this.plugin.Centers.Failed()
+            ? "The list of data centers could not be loaded (see the log below). It is tried again after 1 minute."
+            : "Loading the list of data centers...";
     }
 
     private void DrawTabButtons()
@@ -134,7 +143,10 @@ public sealed class MainWindow : Window
         var page = this.plugin.Configuration.OpenPage;
         if (page <= 4 && this.plugin.Home == null)
         {
-            ImGui.TextUnformatted("Home world unknown. Log in to a character to load prices.");
+            if (this.plugin.Centers.Known())
+                ImGui.TextUnformatted("Home world unknown. Log in to a character to load prices.");
+            else
+                ImGui.TextUnformatted(this.NoHomeText());
             return;
         }
 
