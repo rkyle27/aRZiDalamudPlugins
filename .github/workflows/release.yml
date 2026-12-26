@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       plugin:
-        description: 'Plugin folder: RaidingTools or RetainerTools'
+        description: 'Plugin folder: RaidingTools, RetainerTools or MarketTools'
         required: true
       version:
         description: 'Version, e.g. 1.0.0 (the tag becomes <plugin>-v<version>)'
@@ -38,7 +38,7 @@ jobs:
         env:
           PLUGIN: ${{ github.event.inputs.plugin }}
         run: |
-          if ($env:PLUGIN -notin @("RaidingTools", "RetainerTools")) { throw "Unknown plugin $env:PLUGIN" }
+          if ($env:PLUGIN -notin @("RaidingTools", "RetainerTools", "MarketTools")) { throw "Unknown plugin $env:PLUGIN" }
           dotnet restore "$env:PLUGIN/$env:PLUGIN.csproj" --locked-mode
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           dotnet build "$env:PLUGIN/$env:PLUGIN.csproj" --configuration Release --no-restore

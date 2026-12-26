@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project Sdk="Dalamud.NET.Sdk/15.0.0">
+  <!-- (12/26) New plugin "Market Tools" (market board prices from universalis.app).
+       The only package is Dalamud.NET.Sdk 15.0.0 (nuget.org, by goatcorp), the same one Raiding Tools and Retainer Tools use.
+       It brings DalamudPackager and DotNet.ReproducibleBuilds itself (see packages.lock.json). No other NuGet packages. -->
+  <PropertyGroup>
+    <!-- (12/26) v1.0.0 -->
+    <Version>1.0.0.0</Version>
+    <AssemblyName>MarketTools</AssemblyName>
+    <RootNamespace>MarketTools</RootNamespace>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- The plugin manifest is MarketTools.json next to this file (DalamudPackager reads <AssemblyName>.json first) -->
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Plugin installer icon: DalamudPackager puts images\icon.png next to latest.zip. -->
+    <Content Include="images\icon.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+</Project>
