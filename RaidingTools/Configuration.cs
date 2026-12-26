@@ -156,6 +156,16 @@ public sealed class Configuration : IPluginConfiguration
     public int MudraSpacing { get; set; } = 3;
     public int MudraRowSpacing { get; set; } = 4;
 
+    // (12/26) owner 1.3.0: "An option to show a hud for how user ten chi jin is layout on the hotbar" (MudraPreview above = "Show test")
+    public bool MudraShowLayout { get; set; }
+    public bool MudraCrosshotbar { get; set; }   // false = Hotbar, true = Crosshotbar
+
+    // Which mudra is in which box: 1 = Ten, 2 = Chi, 3 = Jin, 0 = empty. Hotbar: left to right; crosshotbar: left, top, right,
+    // bottom. The keybind text belongs to the box, not to the mudra (like the game's hotbar). Filled in Normalize().
+    public List<int> MudraHotbarBoxes { get; set; } = new();
+    public List<string> MudraHotbarKeys { get; set; } = new();
+    public List<int> MudraCrossBoxes { get; set; } = new();
+
     /// <summary>(12/22) owner 1.2.0: levels in the Mudra Helper's preview level box (the levels where a new Ninjutsu
     /// comes, then every 10).</summary>
     public static readonly int[] MudraPreviewLevels = { 30, 35, 45, 50, 60, 70, 80, 90, 100 };
@@ -360,6 +370,17 @@ public sealed class Configuration : IPluginConfiguration
         this.MudraIconSize = Math.Clamp(this.MudraIconSize, 16, 96);
         this.MudraSpacing = Math.Clamp(this.MudraSpacing, 0, 40);
         this.MudraRowSpacing = Math.Clamp(this.MudraRowSpacing, 0, 40);
+
+        // (12/26) owner 1.3.0: layout boxes (start: Ten, Chi, Jin; crosshotbar: Ten left, Chi top, Jin right, bottom empty; no keybinds)
+        if (!Mudras.ValidBoxes(this.MudraHotbarBoxes, 3))
+            this.MudraHotbarBoxes = new List<int> { Mudras.Ten, Mudras.Chi, Mudras.Jin };
+        if (!Mudras.ValidBoxes(this.MudraCrossBoxes, 4))
+            this.MudraCrossBoxes = new List<int> { Mudras.Ten, Mudras.Chi, Mudras.Jin, 0 };
+        this.MudraHotbarKeys ??= new List<string>();
+        var keys = new List<string>();
+        for (var i = 0; i < 3; i++)
+            keys.Add(i < this.MudraHotbarKeys.Count ? this.MudraHotbarKeys[i] ?? string.Empty : string.Empty);
+        this.MudraHotbarKeys = keys;
     }
 
     private static bool SameItems(List<string>? list, string[] known) =>

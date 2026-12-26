@@ -24,6 +24,7 @@ public sealed class ConfigWindow : Window
     private readonly Configuration config;
     private int selectedRole;
     private int selectedJob = -1;
+    private int draggedBox = -1;   // (12/26) owner 1.3.0: Mudra Helper layout: the box whose mudra is being dragged, -1 = none
     private int listening;   // 0 = none, 1 = show / hide box, 2 = lock / unlock box
     private List<(ushort Row, Vector4 Color)>? uiColors;   // (12/17) owner: hit labels' color picker
 
@@ -560,14 +561,15 @@ public sealed class ConfigWindow : Window
     private void DrawMudra()
     {
         var c = this.config;
-        ImGui.TextWrapped("Mudra Helper - for your own Ninja: each Ninjutsu you have at your (synced) level, then its mudras in order. " +
-                          "While Kassatsu is on you (level 76+), Katon shows Goka Mekkyaku and Hyoton shows Hyosho Ranryu.");
+        // (12/26) owner 1.3.0: the helper shows what can be made right now (was a static list)
+        ImGui.TextWrapped("Mudra Helper - for your own Ninja: press Ten, Chi or Jin and it shows every Ninjutsu you can still make, " +
+                          "with the mudras left to press and the seconds left. It also opens by itself with Kassatsu and Ten Chi Jin.");
         ImGui.Separator();
         this.Check("Show overlay##mudra", c.MudraShowOverlay, v => c.MudraShowOverlay = v);
         ImGui.SameLine(160);
         this.Check("Lock overlay (can't be moved; hover still works)##mudra", c.MudraLocked, v => c.MudraLocked = v);
-        this.Check("Show a preview (on any job, to set up the look)##mudra", c.MudraPreview, v => c.MudraPreview = v);
-        ImGui.Text("Preview level:");
+        this.Check("Show test (on any job, to set up the look)##mudra", c.MudraPreview, v => c.MudraPreview = v);
+        ImGui.Text("Test level:");
         ImGui.SameLine();
         ImGui.SetNextItemWidth(80);
         if (ImGui.BeginCombo("##mudra-level", c.MudraPreviewLevel.ToString()))
@@ -591,6 +593,9 @@ public sealed class ConfigWindow : Window
             this.plugin.Mudra.ResetPosition();
         ImGui.Separator();
 
+        this.DrawMudraLayout();   // (12/26) owner 1.3.0: "how user ten chi jin is layout on the hotbar"
+        ImGui.Separator();
+
         this.Slider("Background transparency##mudra", c.MudraBgOpacity, 0, 100, v => c.MudraBgOpacity = v);
         this.Slider("Icon transparency##mudra", c.MudraIconOpacity, 10, 100, v => c.MudraIconOpacity = v);
         ImGui.TextDisabled("(left = see-through, right = solid)");
@@ -599,6 +604,116 @@ public sealed class ConfigWindow : Window
         this.Number("Row spacing##mudra", c.MudraRowSpacing, 0, 40, v => c.MudraRowSpacing = v);
         ImGui.Separator();
         ImGui.TextWrapped("Hover an icon to see its name. Unlocked: drag the overlay with the left mouse button.");
+        this.DrawDraggedMudra();   // last, so it is drawn over the page
+    }
+
+    // ------------------------------------------------------------------
+    //  (12/26) owner 1.3.0: the mudra layout: 3 boxes with keybinds (hotbar) or 4 boxes in a + (crosshotbar), rearranged by dragging
+    // ------------------------------------------------------------------
+    private void DrawMudraLayout()
+    {
+        var c = this.config;
+        this.Check("Show mudra layout##mudra", c.MudraShowLayout, v => c.MudraShowLayout = v);
+        if (ImGui.RadioButton("Hotbar##mudra", !c.MudraCrosshotbar))
+        {
+            c.MudraCrosshotbar = false;
+            c.Save();
+        }
+
+        ImGui.SameLine();
+        if (ImGui.RadioButton("Crosshotbar##mudra", c.MudraCrosshotbar))
+        {
+            c.MudraCrosshotbar = true;
+            c.Save();
+        }
+
+        ImGui.TextDisabled(c.MudraCrosshotbar
+            ? "Drag Ten, Chi and Jin to the boxes where you have them."
+            : "Drag Ten, Chi and Jin to the boxes where you have them. Type each box's keybind under it.");
+
+        var size = ImGui.GetFrameHeight() * 2.4f;
+        var step = size + 6;
+        var origin = ImGui.GetCursorScreenPos();
+        var list = c.MudraCrosshotbar ? c.MudraCrossBoxes : c.MudraHotbarBoxes;
+        var over = -1;   // the box under the mouse
+        for (var i = 0; i < list.Count; i++)
+        {
+            var min = origin + (c.MudraCrosshotbar ? MudraWindow.CrossPlace(i) * step : new Vector2(i * step, 0));
+            if (this.MudraBox(i, list[i], min, size))
+                over = i;
+        }
+
+        if (this.draggedBox >= 0 && !ImGui.IsMouseDown(ImGuiMouseButton.Left))
+        {
+            if (over >= 0 && over != this.draggedBox && this.draggedBox < list.Count && ImGui.IsMouseReleased(ImGuiMouseButton.Left))
+            {
+                (list[this.draggedBox], list[over]) = (list[over], list[this.draggedBox]);
+                c.Save();
+            }
+
+            this.draggedBox = -1;
+        }
+
+        var height = c.MudraCrosshotbar ? (2 * step) + size : size;
+        if (!c.MudraCrosshotbar)
+        {
+            for (var i = 0; i < c.MudraHotbarKeys.Count; i++)
+            {
+                ImGui.SetCursorScreenPos(origin + new Vector2(i * step, step));
+                ImGui.SetNextItemWidth(size);
+                var key = c.MudraHotbarKeys[i];
+                if (ImGui.InputTextWithHint("##mudra-key" + i, "Num7", ref key, 16))
+                    c.MudraHotbarKeys[i] = key;
+                if (ImGui.IsItemDeactivatedAfterEdit())
+                    c.Save();
+            }
+
+            height = step + ImGui.GetFrameHeight();
+        }
+
+        ImGui.SetCursorScreenPos(origin);
+        ImGui.Dummy(new Vector2((2 * step) + size, height));
+    }
+
+    /// <summary>One box; holding the left mouse button on it picks its mudra up. True while the mouse is over it.</summary>
+    private bool MudraBox(int i, int mudra, Vector2 min, float size)
+    {
+        var max = min + new Vector2(size, size);
+        ImGui.SetCursorScreenPos(min);
+        ImGui.InvisibleButton("##mudra-box" + i, new Vector2(size, size));
+        if (ImGui.IsItemActive() && mudra != 0 && this.draggedBox < 0)
+            this.draggedBox = i;
+        var hovered = ImGui.IsItemHovered();
+        var over = ImGui.IsMouseHoveringRect(min, max);
+
+        var dl = ImGui.GetWindowDrawList();
+        dl.AddRectFilled(min, max, ImGui.GetColorU32(ImGuiCol.FrameBg), 3f);
+        if (mudra != 0 && this.draggedBox != i)
+        {
+            var id = Mudras.ActionOf(mudra);
+            var tex = Icons.Normal(this.plugin.Icons.ActionIcon(id));
+            if (tex != null)
+                dl.AddImage(tex.Handle, min, max, Vector2.Zero, Vector2.One, 0xFFFFFFFF);
+            if (hovered && this.draggedBox < 0)
+                ImGui.SetTooltip(this.plugin.Icons.ActionName(id));
+        }
+
+        dl.AddRect(min, max, ImGui.GetColorU32(over && this.draggedBox >= 0 ? ImGuiCol.Text : ImGuiCol.Border), 3f, ImDrawFlags.None, 1f);
+        return over;
+    }
+
+    /// <summary>The picked up mudra at the mouse.</summary>
+    private void DrawDraggedMudra()
+    {
+        var list = this.config.MudraCrosshotbar ? this.config.MudraCrossBoxes : this.config.MudraHotbarBoxes;
+        if (this.draggedBox < 0 || this.draggedBox >= list.Count)
+            return;
+        var tex = Icons.Normal(this.plugin.Icons.ActionIcon(Mudras.ActionOf(list[this.draggedBox])));
+        if (tex == null)
+            return;
+        var half = new Vector2(ImGui.GetFrameHeight() * 1.2f);
+        var mouse = ImGui.GetIO().MousePos;
+        ImGui.GetWindowDrawList().AddImage(tex.Handle, mouse - half, mouse + half, Vector2.Zero, Vector2.One, 0xFFFFFFFF);
     }
 
     private void MoveRole(int dir)

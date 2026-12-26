@@ -10,43 +10,38 @@ namespace RaidingTools.Windows;
 /// <summary>
 /// (12/22) owner 1.2.0: "raid tools new page "mudra helper". combinations depends on level. window looks like the party CD but
 /// instead show mudra combinations. changes skills icons that change by kassatsu."
-/// Only for my own character, only while I am NIN. One row per Ninjutsu learned at my (synced) level: the Ninjutsu's icon,
-/// then its mudras in order. While Kassatsu is on me (lv76+): Katon shows Goka Mekkyaku and Hyoton shows Hyosho Ranryu.
-/// Ten Chi Jin is not included. Same look as the Party Cooldowns overlay (its own saved values, one saved position).
+/// (12/26) owner 1.3.0: "Change mudra helper and make it interactive. I dont want this static helper." - the static list is gone.
+/// Only for my own character, only while I am NIN. From top to bottom: the counter ("the counter keeps the box with "-" on it
+/// replaced by number/countdown"), the layout boxes (if wanted), then the Ninjutsu that can be made right now with the mudras
+/// still to press (Mudras.cs). "The bottom area is the one expands and shrink not the top."
+/// Same look as the Party Cooldowns overlay (its own saved values, one saved position).
 /// </summary>
 public sealed class MudraWindow : Window
 {
     private const uint NinJob = 30;
+
+    // the game's own statuses: their Param holds the pressed mudras (Mudra and Ten Chi Jin), their time is the counter
+    private const uint MudraStatus = 496;
     private const uint KassatsuStatus = 497;
-    private const int KassatsuIconLevel = 76;   // trait Enhanced Kassatsu: Goka Mekkyaku / Hyosho Ranryu
-    private const uint Ten = 2259;
-    private const uint Chi = 2261;
-    private const uint Jin = 2263;
+    private const uint TenChiJinStatus = 1186;
 
-    private sealed class Row
+    private const float SectionGap = 4;   // extra gap between counter, layout and list
+
+    private sealed class Box
     {
-        public uint Id;            // the Ninjutsu
-        public int Level;          // level it is learned
-        public uint[] Mudras = Array.Empty<uint>();
-        public uint KassatsuId;    // shown instead while Kassatsu is on (0 = none)
+        public Vector2 Pos;
+        public uint IconId;                  // 0 = the empty box of the crosshotbar
+        public string Tip = string.Empty;
+        public string Key = string.Empty;    // the keybind text (hotbar)
+        public bool Ready;                   // lit up: nothing left to press
     }
-
-    // owner's plan: one combination per Ninjutsu
-    private static readonly Row[] Rows =
-    {
-        new() { Id = 2265, Level = 30, Mudras = new[] { Ten } },                                 // Fuma Shuriken = Ten
-        new() { Id = 2266, Level = 35, Mudras = new[] { Chi, Ten }, KassatsuId = 16491 },        // Katon = Chi > Ten (Goka Mekkyaku)
-        new() { Id = 2267, Level = 35, Mudras = new[] { Ten, Chi } },                            // Raiton = Ten > Chi
-        new() { Id = 2268, Level = 45, Mudras = new[] { Ten, Jin }, KassatsuId = 16492 },        // Hyoton = Ten > Jin (Hyosho Ranryu)
-        new() { Id = 2269, Level = 45, Mudras = new[] { Jin, Chi, Ten } },                       // Huton = Jin > Chi > Ten
-        new() { Id = 2270, Level = 45, Mudras = new[] { Ten, Jin, Chi } },                       // Doton = Ten > Jin > Chi
-        new() { Id = 2271, Level = 45, Mudras = new[] { Ten, Chi, Jin } },                       // Suiton = Ten > Chi > Jin
-    };
 
     private readonly Plugin plugin;
     private readonly Configuration config;
-    private readonly List<(Vector2 Pos, uint IconId, string Tip)> icons = new();
+    private readonly List<Box> boxes = new();
     private Vector2 layoutSize;
+    private string counter = "-";
+    private long testStart;   // when "Show test" was ticked (0 = off)
     private int pushedVars;
     private int pushedColors;
     private bool resetRequested;
@@ -84,13 +79,17 @@ public sealed class MudraWindow : Window
     {
         var c = this.config;
         int level;
-        var kassatsu = false;
+        MudraState state;
         if (c.MudraPreview)
         {
-            level = c.MudraPreviewLevel;   // the preview always shows (as the test party)
+            level = c.MudraPreviewLevel;   // the test always shows (as the test party)
+            if (this.testStart == 0)
+                this.testStart = Environment.TickCount64;
+            state = Mudras.Test((Environment.TickCount64 - this.testStart) / 1000.0, level);
         }
         else
         {
+            this.testStart = 0;
             var inDuty = Services.Condition[ConditionFlag.BoundByDuty]
                          || Services.Condition[ConditionFlag.BoundByDuty56]
                          || Services.Condition[ConditionFlag.BoundByDuty95];
@@ -103,50 +102,120 @@ public sealed class MudraWindow : Window
             if (me == null || me.ClassJob.RowId != NinJob)
                 return false;   // only while I am NIN
             level = me.Level;
+
+            // (12/26) owner 1.3.0: the game's own time; it is below 0 for a moment when a status is new, so without its sign
+            double mudraTime = -1, kassatsuTime = -1, tenChiJinTime = -1;
+            int mudraParam = 0, tenChiJinParam = 0;
             foreach (var st in me.StatusList)
             {
-                if (st != null && st.StatusId == KassatsuStatus)
+                if (st == null)
+                    continue;
+                if (st.StatusId == MudraStatus)
                 {
-                    kassatsu = true;
-                    break;
+                    mudraTime = Math.Abs(st.RemainingTime);
+                    mudraParam = st.Param;
+                }
+                else if (st.StatusId == KassatsuStatus)
+                {
+                    kassatsuTime = Math.Abs(st.RemainingTime);
+                }
+                else if (st.StatusId == TenChiJinStatus)
+                {
+                    tenChiJinTime = Math.Abs(st.RemainingTime);
+                    tenChiJinParam = st.Param;
                 }
             }
+
+            state = Mudras.FromStatuses(mudraTime, mudraParam, kassatsuTime, tenChiJinTime, tenChiJinParam);
         }
 
-        this.BuildLayout(level, kassatsu);
-        return this.icons.Count > 0;
+        this.BuildLayout(state, level);
+        return true;   // the counter (and the layout) stay all the time while NIN
     }
 
-    private void BuildLayout(int level, bool kassatsu)
+    private void BuildLayout(MudraState state, int level)
     {
         var c = this.config;
         float s = c.MudraIconSize;
-        float maxW = 0, y = 0;
-        this.icons.Clear();
-        foreach (var r in Rows)
-        {
-            if (level < r.Level)
-                continue;   // not learned at this level
-            float x = 0;
-            var id = kassatsu && r.KassatsuId != 0 && level >= KassatsuIconLevel ? r.KassatsuId : r.Id;
-            var names = new List<string>();
-            foreach (var mu in r.Mudras)
-                names.Add(this.plugin.Icons.ActionName(mu));
-            var combo = string.Join(" > ", names);
-            this.icons.Add((new Vector2(x, y), this.plugin.Icons.ActionIcon(id), this.plugin.Icons.ActionName(id) + "\n" + combo));
-            x += s + (c.MudraSpacing * 2) + 2;   // the same gap as after the job icon in Party Cooldowns
-            foreach (var mu in r.Mudras)
-            {
-                this.icons.Add((new Vector2(x, y), this.plugin.Icons.ActionIcon(mu), this.plugin.Icons.ActionName(mu)));
-                x += s + c.MudraSpacing;
-            }
+        float step = s + c.MudraSpacing;
+        float nameGap = (c.MudraSpacing * 2) + 2;   // the same gap as after the job icon in Party Cooldowns
+        this.boxes.Clear();
 
-            maxW = Math.Max(maxW, x - c.MudraSpacing);
-            y += s + c.MudraRowSpacing;
+        // always as wide as the longest line (a Ninjutsu and 3 mudras), so the counter and the layout never move
+        float width = s + nameGap + (3 * step);
+        this.counter = state.Phase == MudraPhase.None ? "-" : ((int)Math.Ceiling(state.Remaining)).ToString();
+        float y = s;   // the counter box
+
+        if (c.MudraShowLayout)
+        {
+            y += c.MudraRowSpacing + SectionGap;
+            float left = (width - s - (2 * step)) / 2;
+            if (c.MudraCrosshotbar)
+            {
+                for (var i = 0; i < c.MudraCrossBoxes.Count; i++)
+                    this.AddLayoutBox(new Vector2(left, y) + (CrossPlace(i) * step), c.MudraCrossBoxes[i], string.Empty);
+                y += s + (2 * step);
+            }
+            else
+            {
+                for (var i = 0; i < c.MudraHotbarBoxes.Count; i++)
+                    this.AddLayoutBox(new Vector2(left + (i * step), y), c.MudraHotbarBoxes[i], c.MudraHotbarKeys[i]);
+                y += s;
+            }
         }
 
-        this.layoutSize = this.icons.Count == 0 ? Vector2.Zero : new Vector2(Math.Max(maxW, s), y - c.MudraRowSpacing);
+        // the list: everything below here grows and shrinks
+        var first = true;
+        foreach (var row in Mudras.Available(state, level))
+        {
+            y += c.MudraRowSpacing + (first ? SectionGap : 0);
+            first = false;
+            var names = new List<string>();
+            foreach (var mu in row.Still)
+                names.Add(this.plugin.Icons.ActionName(Mudras.ActionOf(mu)));
+            this.boxes.Add(new Box
+            {
+                Pos = new Vector2(0, y),
+                IconId = this.plugin.Icons.ActionIcon(row.Id),
+                Tip = this.plugin.Icons.ActionName(row.Id) + "\n" + (row.Still.Length == 0 ? "Ready" : string.Join(" > ", names)),
+                Ready = row.Still.Length == 0,
+            });
+            for (var i = 0; i < row.Still.Length; i++)
+            {
+                this.boxes.Add(new Box
+                {
+                    Pos = new Vector2(s + nameGap + (i * step), y),
+                    IconId = this.plugin.Icons.ActionIcon(Mudras.ActionOf(row.Still[i])),
+                    Tip = names[i],
+                });
+            }
+
+            y += s;
+        }
+
+        this.layoutSize = new Vector2(width, y);
     }
+
+    private void AddLayoutBox(Vector2 pos, int mudra, string key)
+    {
+        var id = Mudras.ActionOf(mudra);
+        this.boxes.Add(new Box
+        {
+            Pos = pos,
+            IconId = id == 0 ? 0 : this.plugin.Icons.ActionIcon(id),
+            Tip = id == 0 ? string.Empty : this.plugin.Icons.ActionName(id) + (key.Length == 0 ? string.Empty : "\n" + key),
+            Key = key,
+        });
+    }
+
+    /// <summary>(12/26) owner 1.3.0: "4 boxes on shape of +": the place of box 0 = left, 1 = top, 2 = right, 3 = bottom, in box steps.</summary>
+    public static Vector2 CrossPlace(int box) => box switch
+    {
+        0 => new Vector2(0, 1),
+        1 => new Vector2(1, 0),
+        2 => new Vector2(2, 1),
+        _ => new Vector2(1, 2),
+    };
 
     public override void PreDraw()
     {
@@ -200,8 +269,15 @@ public sealed class MudraWindow : Window
         var dl = ImGui.GetWindowDrawList();
         float s = this.config.MudraIconSize;
         var alpha = this.config.MudraIconOpacity / 100f;
-        var tint = ImGui.ColorConvertFloat4ToU32(new Vector4(1f, 1f, 1f, alpha));
-        foreach (var d in this.icons)
+        var tint = Color(1f, 1f, 1f, alpha);
+
+        // the counter: "-" or the seconds left
+        var counterSize = new Vector2(this.layoutSize.X, s);
+        EmptyBox(dl, origin, origin + counterSize, alpha);
+        var fs = s * 0.6f;
+        OutlinedText(dl, this.counter, fs, origin + ((counterSize - TextSize(this.counter, fs)) / 2));
+
+        foreach (var d in this.boxes)
         {
             var min = origin + d.Pos;
             var max = min + new Vector2(s, s);
@@ -209,15 +285,28 @@ public sealed class MudraWindow : Window
             if (tex != null)
                 dl.AddImage(tex.Handle, min, max, Vector2.Zero, Vector2.One, tint);
             else
-                dl.AddRectFilled(min, max, ImGui.ColorConvertFloat4ToU32(new Vector4(70 / 255f, 110 / 255f, 70 / 255f, alpha)));
+                EmptyBox(dl, min, max, alpha);
+
+            if (d.Ready)
+                dl.AddRect(min, max, Color(1f, 220 / 255f, 80 / 255f, 1f), 3f, ImDrawFlags.None, Math.Max(2f, s / 12f));
+
+            if (d.Key.Length > 0)
+            {
+                // the keybind, small in the top left corner; a long text gets smaller so it stays inside the box
+                var ks = s * 0.34f;
+                var w = TextSize(d.Key, ks).X;
+                if (w > s - 4)
+                    ks *= (s - 4) / w;
+                OutlinedText(dl, d.Key, ks, min + new Vector2(2, 1));
+            }
         }
 
         if (ImGui.IsWindowHovered())
         {
-            foreach (var d in this.icons)
+            foreach (var d in this.boxes)
             {
                 var min = origin + d.Pos;
-                if (ImGui.IsMouseHoveringRect(min, min + new Vector2(s, s)))
+                if (d.Tip.Length > 0 && ImGui.IsMouseHoveringRect(min, min + new Vector2(s, s)))
                 {
                     ImGui.SetTooltip(d.Tip);
                     break;
@@ -238,5 +327,36 @@ public sealed class MudraWindow : Window
                 this.config.Save();
             }
         }
+    }
+
+    private static uint Color(float r, float g, float b, float a) => ImGui.ColorConvertFloat4ToU32(new Vector4(r, g, b, a));
+
+    private static void EmptyBox(ImDrawListPtr dl, Vector2 min, Vector2 max, float alpha)
+    {
+        dl.AddRectFilled(min, max, Color(25 / 255f, 25 / 255f, 32 / 255f, 0.8f * alpha), 3f);
+        dl.AddRect(min, max, Color(110 / 255f, 110 / 255f, 125 / 255f, alpha), 3f, ImDrawFlags.None, 1f);
+    }
+
+    private static Vector2 TextSize(string text, float fontSize)
+    {
+        var baseSize = ImGui.GetFontSize();
+        var size = ImGui.CalcTextSize(text);
+        return baseSize > 0 ? size * (fontSize / baseSize) : size;
+    }
+
+    private static void OutlinedText(ImDrawListPtr dl, string text, float fontSize, Vector2 pos)
+    {
+        var font = ImGui.GetFont();
+        var o = Math.Max(1f, fontSize / 12f);
+        for (var dx = -1; dx <= 1; dx++)
+        {
+            for (var dy = -1; dy <= 1; dy++)
+            {
+                if (dx != 0 || dy != 0)
+                    dl.AddText(font, fontSize, pos + new Vector2(dx * o, dy * o), 0xFF000000, text);
+            }
+        }
+
+        dl.AddText(font, fontSize, pos, 0xFFFFFFFF, text);
     }
 }
