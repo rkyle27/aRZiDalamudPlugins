@@ -73,10 +73,11 @@ internal static class Ui
         ImGui.TextUnformatted(text);
     }
 
-    /// <summary>One table cell with an item name that can be clicked.</summary>
+    /// <summary>One table cell with the copy icon and an item name that can be clicked.</summary>
     public static bool ItemCell(string name, int row)
     {
         ImGui.TableNextColumn();
+        CopyIcon.Draw("row" + row, name);
         return ImGui.Selectable(name + "##row" + row);
     }
 

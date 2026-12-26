@@ -5,7 +5,8 @@
        It brings DalamudPackager and DotNet.ReproducibleBuilds itself (see packages.lock.json). No other NuGet packages. -->
   <PropertyGroup>
     <!-- (12/26) v1.0.1: the data centers come from Universalis (the game's own list says Elemental for every Japanese world) -->
-    <Version>1.0.1.0</Version>
+    <!-- (12/26) v1.0.2: copy icon next to every item name on the pages, in the Market Deals window and in the deal popups -->
+    <Version>1.0.2.0</Version>
     <AssemblyName>MarketTools</AssemblyName>
     <RootNamespace>MarketTools</RootNamespace>
     <Nullable>enable</Nullable>

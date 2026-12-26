@@ -197,7 +197,9 @@ public sealed class AlertPage
         for (var i = deals.Count - 1; i >= 0 && i >= deals.Count - LastAlerts; i--)
         {
             var time = DateTimeOffset.FromUnixTimeMilliseconds(deals[i].UnixMs).ToLocalTime().ToString("HH:mm", CultureInfo.InvariantCulture);
-            ImGui.TextUnformatted(time + "  " + Deals.LineOf(deals[i], this.plugin.GameData.NameOf(deals[i].ItemId)));
+            var name = this.plugin.GameData.NameOf(deals[i].ItemId);
+            CopyIcon.Draw("alert" + i, name);
+            ImGui.TextUnformatted(time + "  " + Deals.LineOf(deals[i], name));
         }
     }
 }

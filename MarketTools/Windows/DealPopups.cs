@@ -62,7 +62,9 @@ public sealed class DealPopups
         var width = ImGui.GetContentRegionAvail().X;
         var time = DateTimeOffset.FromUnixTimeMilliseconds(deal.UnixMs).ToLocalTime().ToString("HH:mm", CultureInfo.InvariantCulture);
         ImGui.TextDisabled($"Market deal  {time}");
-        ImGui.TextColored(Ui.Gold, Ui.Shorten(this.plugin.GameData.NameOf(deal.ItemId), width));
+        var name = this.plugin.GameData.NameOf(deal.ItemId);
+        CopyIcon.Draw("deal" + popup.Number, name);
+        ImGui.TextColored(Ui.Gold, Ui.Shorten(name, width - CopyIcon.Width));
         ImGui.TextUnformatted($"{Ui.Quality(deal.Hq)}   {Formulas.Gil(deal.Price)} gil");
         ImGui.TextColored(Ui.Green, $"{deal.Percent}% below the usual price");
         ImGui.TextUnformatted($"Usual price: {Formulas.Gil(deal.Median)} gil");

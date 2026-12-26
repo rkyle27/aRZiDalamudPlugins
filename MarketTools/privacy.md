@@ -13,7 +13,7 @@ Market Tools **asks one website for prices: `https://universalis.app`**. It send
 | Item IDs (numbers), and how many listings or sales to return | While a page that needs prices is open, when you point at an item (Hover popup), and during checks when Market alert is on | To get the prices of those items |
 | Nothing (it asks for the list of data centers and their worlds) | Once after each start, when the window is open, or when you are logged in with the Hover popup or Market alert on | To know which data center a world is on |
 | The name of a world, data center or region (your home world, the world you are on, or the data centers you ticked) | With the same requests | To get the prices from there |
-| The plugin's name and version (`MarketTools/1.0.1`) | With every request | So the website knows which program asks |
+| The plugin's name and version (for example `MarketTools/1.0.2`) | With every request | So the website knows which program asks |
 
 Your IP address is visible to Universalis because that is how the internet works. What Universalis does with it is up to Universalis; see its website. Market Tools does not send your character name, your items, your gil or anything you type, and it does not upload any market data.
 
@@ -33,6 +33,8 @@ You can delete the settings at any time: remove the plugin in `/xlplugins`, or d
 - **How many of that item you own** (bags, worn gear, armoury chest, crystals), only to show the number in the popup.
 - **The position and size of the item description**, to place the popup next to it.
 - **The game's own data** (item names, recipes, world names).
+
+The copy icon next to an item name puts that name on your clipboard when you click it. The plugin never reads your clipboard.
 
 A Market alert is printed in your own chat log, where only you can see it.
 

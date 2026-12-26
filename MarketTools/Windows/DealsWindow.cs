@@ -64,13 +64,15 @@ public sealed class DealsWindow : Window
         if (!Ui.BeginTable("##mt-deals", 6))
             return;
         Ui.Headers(("Time", 1f), ("World", 1.8f), ("Item", 3.4f), ("Q", 0.5f), ("Price", 1.3f), ("Median", 1.3f));
-        foreach (var deal in deals)
+        for (var i = 0; i < deals.Count; i++)
         {
+            var deal = deals[i];
             var name = this.plugin.GameData.NameOf(deal.ItemId);
             ImGui.TableNextRow();
             Ui.Cell(Formulas.Age(this.plugin.Clock.UnixMs - deal.UnixMs));
             Ui.Cell("[" + deal.DataCenter + "] " + deal.World);
             ImGui.TableNextColumn();
+            CopyIcon.Draw("listed" + i, name);
             var cut = Ui.Shorten(name, ImGui.GetContentRegionAvail().X);
             ImGui.TextUnformatted(cut);
             if (cut != name && ImGui.IsItemHovered())
