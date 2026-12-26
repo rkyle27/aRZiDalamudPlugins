@@ -5,7 +5,7 @@ A Dalamud plugin for FINAL FANTASY XIV with four tools, each on its own page of 
 - **Party Cooldowns:** an overlay with your party's job icons and their important cooldowns.
 - **Hit Labels:** a label under critical hits, direct hits and critical direct hits on the game's flying damage numbers.
 - **Ready:** checks your party for tank stance, Kardia, Dance Partner and food, and tells you in chat (`/echo`) who is missing something.
-- **Mudra Helper:** for your own Ninja, an overlay with each Ninjutsu you have at your level and its mudras in order.
+- **Mudra Helper:** for your own Ninja, an overlay that shows, while you press mudras, which Ninjutsu you can still make and the seconds left.
 
 Raiding Tools replaces the earlier **Party Cooldowns** and **Damage Style** plugins. The first time it starts, it copies your Party Cooldowns settings and your Damage Style hit label settings, so you can remove the two old plugins.
 
@@ -105,19 +105,26 @@ Settings on this page:
 
 ### Mudra Helper page
 
-For your own character, only while you are a Ninja. One row per Ninjutsu you have at your (synced) level: the Ninjutsu's icon, then its mudras in order:
+For your own character, only while you are a Ninja. From top to bottom the overlay shows:
 
-- Fuma Shuriken: Ten (level 30)
-- Katon: Chi, Ten (level 35)
-- Raiton: Ten, Chi (level 35)
-- Hyoton: Ten, Jin (level 45)
-- Huton: Jin, Chi, Ten (level 45)
-- Doton: Ten, Jin, Chi (level 45)
-- Suiton: Ten, Chi, Jin (level 45)
+1. **The counter:** the seconds left, from the game's own timer. It shows "-" when nothing is running.
+2. **Your mudra layout**, if you turn it on.
+3. **The Ninjutsu you can still make** at your (synced) level: the Ninjutsu's icon, then the mudras left to press. A Ninjutsu that is ready to use is lit up. The top of the overlay stays in place; only this list makes it longer or shorter.
 
-While **Kassatsu** is on you (level 76 and up), Katon's icon shows **Goka Mekkyaku** and Hyoton's icon shows **Hyosho Ranryu**. Hover an icon to see its name.
+When the list shows:
 
-The page has the same look settings as Party Cooldowns, with their own values: show overlay, lock overlay, a preview (on any job, with a preview level), only inside duties / only during combat, reset overlay position, background and icon transparency, icon size, icon spacing and row spacing.
+- **Ten, Chi or Jin:** as soon as you press one. For example, after Ten: Raiton (Chi), Hyoton (Jin), Doton (Jin, Chi) and Suiton (Chi, Jin). Every way is included, so Katon shows for Chi, Ten and for Jin, Ten. Fuma Shuriken is never shown, because any single mudra makes it. The list is empty after the same mudra twice, because that only makes Rabbit Medium.
+- **Kassatsu:** right away, with Goka Mekkyaku and Hyosho Ranryu (Katon and Hyoton below level 76), two ways each. After your first mudra it shows everything you can still make.
+- **Ten Chi Jin:** right away, and until the buff is gone. After each press it shows what you can still reach.
+
+**Show test** plays mudras, Kassatsu and Ten Chi Jin in a loop, on any job and at the level you pick. **Show overlay** must be on to see it.
+
+**Show mudra layout** adds boxes that show where Ten, Chi and Jin are on your bar. They only show it; you can't use them.
+
+- **Hotbar:** three boxes. Drag the mudras to rearrange them, and type the keybind under each box (for example Num7). A keybind stays with its box.
+- **Crosshotbar:** four boxes in a + shape. Drag Ten, Chi and Jin to any of them; one stays empty.
+
+The page has the same look settings as Party Cooldowns, with their own values: show overlay, lock overlay, only inside duties / only during combat, reset overlay position, background and icon transparency, icon size, icon spacing and row spacing. Hover an icon to see its name.
 
 ## Level sync
 
