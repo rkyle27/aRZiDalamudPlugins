@@ -157,6 +157,7 @@ public sealed class CraftingPage
         var name = this.plugin.GameData.NameOf(cost.ItemId);
         ImGui.TableNextRow();
         ImGui.TableNextColumn();
+        CopyIcon.Draw("ingredient" + cost.ItemId, name);
         if (cost.Missing)
             ImGui.TextColored(Ui.Red, name);
         else if (cost.Crystal)

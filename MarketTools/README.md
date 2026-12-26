@@ -28,7 +28,7 @@ Market Tools only shows information. It does not buy or sell anything.
 
 ## How to use in game
 
-Open the window with **`/markettools`** (or the cog next to Market Tools in `/xlplugins`). The top line shows your home world, its data center and its region, and the world you are visiting. The box at the bottom shows what was loaded and what failed. Every setting is saved and used right away.
+Open the window with **`/markettools`** (or the cog next to Market Tools in `/xlplugins`). The top line shows your home world, its data center and its region, and the world you are visiting. The box at the bottom shows what was loaded and what failed. Every setting is saved and used right away. The small icon with two squares next to an item name copies that name, so you can paste it into the market board search.
 
 ### Best sellers
 

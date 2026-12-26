@@ -60,9 +60,13 @@ public sealed class ItemPicker
             this.Choose(clicked);
 
         ImGui.Separator();
-        if (this.Chosen != null)
-            ImGui.TextColored(Ui.Gold, this.Chosen.Name);
-        else
+        if (this.Chosen == null)
+        {
             ImGui.TextUnformatted("Choose an item.");
+            return;
+        }
+
+        CopyIcon.Draw("chosen", this.Chosen.Name);
+        ImGui.TextColored(Ui.Gold, this.Chosen.Name);
     }
 }
