@@ -56,7 +56,7 @@
     "Author": "aRZi",
     "Name": "Market Tools",
     "InternalName": "MarketTools",
-    "AssemblyVersion": "1.0.1.0",
+    "AssemblyVersion": "1.0.2.0",
     "Punchline": "Market board prices from Universalis: best sellers, buy & sell, price history, best time to sell, crafting profit, a price popup and deal alerts.",
     "Description": "Helps you buy, sell and craft with the market board. The prices come from universalis.app, a free website where players share market board prices.\n\n- Best sellers: what sells most, or earns most gil per day.\n- Buy & sell: what is cheaper on another world than at home.\n- Price history: the sales of an item in the last 14 days.\n- Best time to sell: the weekday and the 3 hours with the most sales.\n- Crafting profit: what the ingredients cost and what the result sells for.\n- Hover popup: the prices of the item under your mouse.\n- Market alert: tells you when something is listed far below its usual price (off until you turn it on).\n\nIt only shows information. It does not buy or sell anything. Prices are as new as the last player who opened that item on that world, and market tax is not included.\n\nThis plugin uses the internet: it asks universalis.app for item prices by item number and world, data center or region name. Your character name is never sent.\n\nOpen it with /markettools. Not affiliated with or endorsed by Square Enix or Universalis.",
     "ApplicableVersion": "any",
@@ -73,9 +73,9 @@
     "DalamudApiLevel": 15,
     "IconUrl": "https://raw.githubusercontent.com/rkyle27/aRZiDalamudPlugins/main/MarketTools/images/icon.png",
     "AcceptsFeedback": false,
-    "DownloadLinkInstall": "https://github.com/rkyle27/aRZiDalamudPlugins/releases/download/MarketTools-v1.0.1/MarketTools.zip",
-    "DownloadLinkUpdate": "https://github.com/rkyle27/aRZiDalamudPlugins/releases/download/MarketTools-v1.0.1/MarketTools.zip",
-    "DownloadLinkTesting": "https://github.com/rkyle27/aRZiDalamudPlugins/releases/download/MarketTools-v1.0.1/MarketTools.zip",
-    "LastUpdate": 1798270031
+    "DownloadLinkInstall": "https://github.com/rkyle27/aRZiDalamudPlugins/releases/download/MarketTools-v1.0.2/MarketTools.zip",
+    "DownloadLinkUpdate": "https://github.com/rkyle27/aRZiDalamudPlugins/releases/download/MarketTools-v1.0.2/MarketTools.zip",
+    "DownloadLinkTesting": "https://github.com/rkyle27/aRZiDalamudPlugins/releases/download/MarketTools-v1.0.2/MarketTools.zip",
+    "LastUpdate": 1798271557
   }
 ]
