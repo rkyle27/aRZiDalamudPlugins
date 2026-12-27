@@ -4,6 +4,8 @@ using System.Numerics;
 using Dalamud.Game.ClientState.Conditions;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface.Windowing;
+using FFXIVClientStructs.FFXIV.Client.Enums;
+using FFXIVClientStructs.FFXIV.Client.Game;
 
 namespace RaidingTools.Windows;
 
@@ -108,6 +110,10 @@ public sealed class OverlayWindow : Window
         var c = this.config;
         if (c.TestParty)
             return false;
+        // (12/27) owner 1.3.1: always, no checkbox: only while I am on a battle class, and never in ocean fishing
+        var me = Services.ObjectTable.LocalPlayer;
+        if (me == null || !Jobs.Known(me.ClassJob.RowId) || InOceanFishing())
+            return true;
         var inDuty = Services.Condition[ConditionFlag.BoundByDuty]
                      || Services.Condition[ConditionFlag.BoundByDuty56]
                      || Services.Condition[ConditionFlag.BoundByDuty95];
@@ -116,6 +122,13 @@ public sealed class OverlayWindow : Window
         if (c.OnlyInCombat && !Services.Condition[ConditionFlag.InCombat])
             return true;
         return false;
+    }
+
+    /// <summary>(12/27) owner 1.3.1: the game's own mark of the area I am in (ocean fishing counts as a duty too).</summary>
+    private static unsafe bool InOceanFishing()
+    {
+        var main = GameMain.Instance();
+        return main != null && main->CurrentTerritoryIntendedUseId == TerritoryIntendedUse.OceanFishing;
     }
 
     public override void PreDraw()
