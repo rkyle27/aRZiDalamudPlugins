@@ -66,6 +66,7 @@ Settings on this page:
 - **Show a test party** shows 8 fake members with cooldowns running, so you can set up the look. Untick it when done.
   - **Preview level** (50, 60, 70, 80, 90, 100, 110) and **Preview jobs** (one per member) choose what the test party shows, so you can check each job's skills at that level. The test party uses (and is dragged into) that level's window position.
 - **Only show inside duties** / **Only show during combat:** hide the overlay outside duties, or out of combat. Both ticked = only in combat inside a duty. Cooldowns keep counting while it is hidden; the test party always shows.
+- The overlay only shows while you are on a battle class (not on crafters or gatherers), and never during ocean fishing.
 - **Reset overlay position** moves the overlay to the top-left of the screen (only the window position of the level in use).
 - **Window position per level:** a saved overlay position (X and Y) for each level 50, 60, 70, 80, 90, 100 and 110. The level in use is your own (synced) level rounded up to the next 10: level 71-80 uses 80, 51-60 uses 60, 50 and below uses 50. The overlay moves there when your level changes (for example in a level 70 duty). Dragging the overlay saves to the level in use, marked **(in use)**. You can also type X and Y.
 - **Background transparency** and **Icon transparency:** left = see-through, right = solid.

@@ -8,7 +8,8 @@
     <!-- (12/22) owner: 1.1.0 = window position per level, preview with job selection, new page "Ready" -->
     <!-- (12/22) owner: 1.2.0 = Mudra Helper page, new "Show these" sections with order, AST Draw, DNC Standard Step, Skills per job window -->
     <!-- (12/26) owner: 1.3.0 = Mudra Helper shows what can be made right now (countdown, Kassatsu, Ten Chi Jin, mudra layout) -->
-    <Version>1.3.0.0</Version>
+    <!-- (12/27) owner: 1.3.1 = Party Cooldowns only shows on a battle class and never in ocean fishing -->
+    <Version>1.3.1.0</Version>
     <AssemblyName>RaidingTools</AssemblyName>
     <RootNamespace>RaidingTools</RootNamespace>
     <Nullable>enable</Nullable>
